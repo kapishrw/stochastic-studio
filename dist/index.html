@@ -1,0 +1,183 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Stochastic Studio · Brownian motion</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06080f;color:#f4f5ff;font:14px system-ui;--line:#252a39;--blue:#83e4fc;--lilac:#b499ff}header,nav,.row,.group,.tools,label{display:flex;align-items:center;gap:12px}header{height:76px;border-bottom:1px solid var(--line);padding:0 5%;justify-content:space-between}strong{font-size:19px;letter-spacing:-.6px;font-weight:550}button,select{font:inherit;cursor:pointer;background:#141925;border:1px solid #303648;color:#eceffc;border-radius:8px;padding:10px 14px}button:hover,select:hover{border-color:#9984de}nav button{border:0;background:none;padding:12px;color:#9da6bd}nav .on{background:#1d1b32;color:#cdbbff}main{width:90%;max-width:1540px;margin:36px auto}small,.cap{font:11px monospace;letter-spacing:1.6px;text-transform:uppercase;color:var(--blue)}h1{font:normal clamp(42px,4vw,64px) Georgia;margin:8px 0;letter-spacing:-2px}p{color:#aab3c9;line-height:1.65;margin:4px 0 15px}section{display:grid;grid-template-columns:1fr 284px;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:24px 0;background:#0d111c}article{position:relative;min-width:0;background:radial-gradient(ellipse at 52% 54%,#101530,#050710 74%);display:flex;flex-direction:column}aside{padding:24px;border-left:1px solid var(--line)}.row,label{justify-content:space-between}.tools{padding:17px;justify-content:space-between;flex-wrap:wrap}.tools button{font-size:12px;padding:8px 11px;background:transparent;color:#b9c1d6}.tools .on{color:white;background:#242b41;border-color:#414968}.group{gap:5px}canvas{display:block;width:100%}#plot{height:clamp(365px,47vh,660px);cursor:grab;touch-action:none;flex:1;min-height:325px}#tail{height:156px}.legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:12px;color:#b6bdd1;padding:16px}i{display:inline-block;width:7px;height:7px;background:var(--c);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--c)}label{margin:20px 0 8px;color:#c7cfe2}output{font:14px monospace;color:#c8baff}input{width:100%;margin:6px 0;accent-color:#af94ff;cursor:pointer;height:5px}hr{border:0;border-top:1px solid var(--line);margin:22px 0}select{width:100%;margin:12px 0}.primary{background:#c3afff;color:#130b29;border:0;font-weight:600;flex:1}.primary:hover{background:#d6caff}.muted{color:#909bb3;font-size:12px;line-height:1.6}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0}.stats>div{border-left:1px solid #343951;padding-left:18px}.stats b{display:block;font:28px Georgia;margin-top:6px}.math{font:clamp(17px,1.8vw,25px)/1.9 Georgia;color:#dad4fe;margin:12px 0}.math span{display:inline-block}details{border-top:1px solid var(--line);padding:18px 0;color:#bcc4d8;line-height:1.7}summary{cursor:pointer} [hidden]{display:none!important}#hint{padding-right:6px}#reset{background:none;border:0;color:#bcb2e4;padding:0}#tailbox{margin:12px 0}.footer{margin-top:14px}
+@media(max-width:900px){section{grid-template-columns:1fr}aside{border:0;border-top:1px solid var(--line)}.stats{grid-template-columns:1fr 1fr}#plot{height:365px}header{flex-wrap:wrap;height:auto;padding:15px 5%}nav{gap:2px}main{margin:22px auto}.legend{gap:10px}#hint{font-size:11px}.tools{padding:12px}aside{padding:18px}.stats b{font-size:23px}}
+section.big{position:fixed;inset:0;z-index:10;width:100vw;height:100dvh}section.big #plot{min-height:0;height:0;flex:1 1 0}section.big #hint{display:none}body:has(section.big){overflow:hidden}#count,#limit{width:100px;height:34px;padding:6px 8px;background:#171b2c;color:#d7caff;border:1px solid #424760;border-radius:6px;font:14px monospace}#count:invalid,#limit:invalid{border-color:#ffb484}#live{font:13px monospace;color:#9cecff}#plot{flex:1 1 0;min-height:390px}section.big #plot{min-height:0}@media(max-width:900px){#plot{min-height:340px}} 
+section.big{margin:0;border:0;border-radius:0;grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:minmax(0,1fr)}
+section.big aside{overflow:auto;background:#0d111c;min-height:0}
+section.big.fold{grid-template-columns:minmax(0,1fr)}
+section.fold aside{display:none}
+.tools{gap:8px;padding:12px}.tools button{padding:8px 10px}.tools .group{flex-wrap:wrap}
+#hint{display:none}#guide{font-size:11px;text-align:center;color:#a5b0c7;padding:4px 12px}
+#live{min-width:70px}#plot{user-select:none}
+#chap{display:flex;margin-bottom:20px;gap:6px}#chap button{flex:1;font-size:12px;padding:8px}#chap .on,#pan.on{background:#302449;border-color:#8972be}
+#speed{width:auto;font-size:12px;padding:5px;margin:0}
+@media(max-width:720px){section.big{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}section.big aside{max-height:38dvh}section.big .tools{padding:6px;gap:4px}section.big .legend{padding:6px}section.big #guide{display:none}}
+
+button,select{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active{background:#534580;color:white}
+button:focus-visible{outline:2px solid #88e8ff;outline-offset:2px}
+.tools,nav,#chap{position:relative;z-index:3;isolation:isolate}
+.tools{display:grid;grid-template-columns:1fr auto;gap:8px;background:#0b0e19}
+#primaryBar,#viewBar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
+#primaryBar{justify-content:space-between}
+#viewBar{min-height:36px}
+#live{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+#full{min-width:112px;color:#eeeaff;border-color:#595175}
+#modes button,#full,#toggle,#chap button,nav button{min-height:38px}
+#modes .on,#chap .on,nav .on{color:#f6efff;background:#403468;border-color:#9d83e4;box-shadow:inset 0 -2px #bfabff}
+section.big .tools{order:5;border-top:1px solid #30354b;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+section.big #primaryBar{order:2}
+section.big #chap{position:relative;margin:0;padding:0;flex:none;gap:4px}
+section.big #chap button{min-width:88px;min-height:42px;font-weight:600}
+section.big #chap button.on{color:#101226;background:#a9e2ff;border-color:#a9e2ff;box-shadow:none}
+section.big #primaryBar{container-type:inline-size;display:grid;grid-template-columns:auto 1fr auto}
+section.big #modes{justify-self:center}
+section.big #full{justify-self:end}
+@container (max-width:590px){section.big #primaryBar #modes{grid-row:1;grid-column:1/-1}section.big #primaryBar #chap{grid-row:2;grid-column:1/3}section.big #primaryBar #full{grid-row:2;grid-column:3;min-width:0}}
+@container (max-width:325px){section.big #chap button{min-width:0;font-size:11px}}
+
+section.big aside{padding-top:32px;scrollbar-gutter:stable}
+section.big #plot{position:relative;z-index:0}
+section.big #full{background:#262039}
+#guide{min-height:22px}
+#camera[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
+#guide[hidden]{display:block!important;visibility:hidden}
+@media(max-width:720px){section.big aside{padding-top:2px}section.big #guide{display:none!important}#camera[hidden]{display:none!important}.tools button{padding:7px}#full{min-width:0}#primaryBar,#viewBar{gap:4px}section.big .tools{padding:6px}section.big #chap{padding:0}}
+
+#layers{display:flex;gap:8px 14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 12px;background:#0b0e19;border-top:1px solid var(--line)}
+#layers label{margin:0;font-size:12px;gap:6px;cursor:pointer}
+#layers input{height:15px;width:15px;margin:0}
+#layers small{font-size:10px}#layers label:has(:checked){color:#f1ecff}
+section.big #layers{order:4}
+section.big #stats{margin:6px 10px;gap:5px;grid-template-columns:repeat(4,1fr)}
+section.big .stats b{font:17px monospace}
+section.big .stats .muted{font-size:11px}
+section.big .stats>div{padding-left:6px}
+#direction{color:var(--blue);font-size:12px;margin-top:10px}
+#x{background:transparent}
+#barTools{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+#barTools button{font-size:12px;padding:5px 10px}
+@media(max-width:650px){section.big #stats{grid-template-columns:1fr 1fr}#layers{gap:6px 10px}#layers small{display:none}}
+#sweepX{width:100%;margin:10px 0 5px;border-color:#96783d;color:#ffda98;background:#282131}
+#quickSpeed{width:auto;padding:6px;margin:0;font-size:12px}
+section.fold #camera[hidden]{display:none!important}
+#quickX{color:#ffda98}
+
+#lesson{border:1px solid #272e43;border-radius:12px;margin:15px 0 0;padding:0;background:#0c101c}
+#lesson summary{list-style:none;padding:13px 18px;color:#c8cfe6;font-weight:500}
+#lesson summary::-webkit-details-marker{display:none}
+#lesson summary:after{content:'＋';float:right;color:var(--blue)}
+#lesson[open] summary:after{content:'−'}
+.reading{max-width:1000px;padding:0 20px 20px;line-height:1.68}
+.reading h2{font:26px Georgia;color:white;margin:13px 0}
+.reading h3{font-size:15px;margin:18px 0 5px;color:#bfcfff}
+.reading .math,.eq{font:clamp(17px,1.65vw,22px)/1.75 Georgia;color:#ded6ff;overflow-wrap:anywhere;border-left:2px solid #9277ff;padding-left:15px;margin:12px 0}
+.reading strong{font:600 14px system-ui;letter-spacing:normal;color:#ecf2ff}
+#mixBox label{justify-content:space-between;gap:3px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+#mixBox input{width:100%;margin:6px 0}
+#selectionNote{line-height:1.45;margin-top:4px}
+#extras select{margin:0 0 3px}
+#extras label{font-size:13px}
+section.big #chap button{min-width:0}
+@container (max-width:760px){section.big #primaryBar #modes{grid-row:1;grid-column:1/-1}section.big #primaryBar #chap{grid-row:2;grid-column:1/3}section.big #primaryBar #full{grid-row:2;grid-column:3}}
+@container (max-width:390px){section.big #primaryBar #chap{grid-column:1/-1;justify-self:center}section.big #primaryBar #full{grid-row:3;grid-column:1/-1;justify-self:center}}
+@media(max-width:700px){nav{gap:3px;flex-wrap:wrap}nav button{padding:7px;font-size:12px}#modes{gap:3px}#modes button{font-size:11px;padding:6px}}
+#key{align-items:center}
+.lightScale,.endKey,.bars,.exact{display:flex;align-items:center;gap:9px}
+.endKey{gap:16px}
+.ramp{width:146px;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;position:relative;padding-top:9px;font:11px monospace;color:#ccd3e8}
+.ramp:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--illumination);border-radius:5px}
+.ramp span:first-child{transform:translateX(21.36%)}
+.ramp span:last-child{transform:translateX(-21.36%)}
+.bars:before,.exact:before{content:"";width:16px;height:10px;background:repeating-linear-gradient(90deg,var(--barColor) 0 4px,transparent 4px 6px)}
+.exact:before{background:var(--curveColor);height:1px}
+#palette{margin:18px 0 6px;border:1px solid #303648;border-radius:10px;padding:0;background:#111622}
+#palette summary{display:flex;align-items:center;gap:9px;padding:9px 10px;font-size:12px;color:#e0e6fa}
+#palette summary::-webkit-details-marker{display:none}
+#palette summary:after{content:'＋';color:#abbbd0}
+#palette[open] summary:after{content:'−'}
+#palette summary:before{content:'';background:var(--chip);width:42px;height:7px;border-radius:8px}
+#themeName{margin-left:auto;color:#b5c2de}
+#palettes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:2px 8px 7px}
+#palettes button:nth-child(n+7){grid-column:span 2;grid-row:5;padding-inline:4px}
+#palettes button:nth-child(n+10){grid-row:6}
+#palettes button:nth-child(n+13){grid-row:8}
+#palettes button:nth-child(n+16){grid-row:9}
+#palettes:before{content:"Two colors";grid-row:7}
+#palettes:after{content:"Single color";grid-row:4}
+#palettes:before,#palettes:after{grid-column:1/-1;color:#aeb9d2;font-size:11px;letter-spacing:.6px;margin-top:3px}
+#palettes button{grid-column:span 3;font-size:12px;color:#b9c6de;background:#0a0e18;padding:8px 7px 5px}
+#palettes button:before{content:'';display:block;height:7px;border-radius:5px;background:var(--preview);margin:0 1px 5px}
+#palettes button[aria-pressed=true]{color:white;background:#242c41;border-color:#a4b3d2}
+#palettes button:hover{border-color:#e3eaff}
+#paletteHint{margin:0;padding:2px 10px 10px;line-height:1.45}
+#sizes{display:flex;gap:4px;flex-wrap:wrap}
+#sizes button{font:11px system-ui;padding:4px 7px;color:#c5cde1;border-radius:6px}
+#sizes button[aria-pressed=true]{background:#332e54;border-color:#8972be;color:white}
+#building{font:11px monospace;color:#91e4fa;margin-top:9px}
+#count{width:108px}
+#key .routeBar,#key .routeStep,#key .routeExact{display:inline-flex;align-items:center;gap:7px}
+.routeBar:before,.routeStep:before,.routeExact:before{content:"";width:18px;height:10px}
+.routeBar:before{background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 6px)}
+.routeStep:before{background:linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat,radial-gradient(circle,var(--ink) 3px,transparent 3.5px)}
+.routeExact:before{height:0;border-top:2px dashed #f5f7ff}
+#lookPlay{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:10px;margin:12px 0 2px;background:linear-gradient(115deg,#242541,#172d40);border:1px solid #405176;color:#e7edff}
+#lookPlay span{display:block;font-size:12px}
+#lookPlay #lookInfo{margin-top:4px;color:#acc3dc;font-size:11px}
+#lookPlay b{color:#a9eaff;margin-left:6px}
+#composer{background:#101422;border:1px solid #343953;border-radius:10px;margin:10px 0 14px;padding:10px}
+#composer summary{color:#e0ddff;font-size:13px;font-weight:550}
+#composer summary span{float:right;color:#9aa9c9;font-size:11px}
+#composer .track{display:grid;grid-template-columns:1fr 1fr 46px;gap:5px;align-items:center;margin-top:9px;font-size:11px;color:#acb6cf}
+#composer .track label{grid-column:1/-1;justify-content:start;gap:7px;margin:0;color:#ecedfb;font-size:12px}
+#composer input[type=number]{border:1px solid #363d56;background:#090e1a;border-radius:6px;height:30px;font:12px monospace;color:#dfebff;padding:4px;cursor:text;margin:0;min-width:0;appearance:textfield}
+#composer input::-webkit-inner-spin-button{appearance:none}
+#composer input[type=checkbox]{width:14px;height:14px;margin:0}
+#composer .track:has(input[type=checkbox]:not(:checked)) input[type=number]{opacity:.65}
+#composer #duration{width:64px}
+#composerHint{margin:8px 0;line-height:1.45}
+#customPlay{width:100%}
+#composer[open] summary span{display:none}
+#live{overflow-wrap:anywhere}
+</style>
+<header><div class=row><svg width="38" height="34" viewBox="0 0 40 34" fill="none" stroke-width="2.2"><path d="M1 22Q9 -6 20 15T39 10" stroke="#8de6ff"/><path d="M1 27Q10 -1 20 20T39 15" stroke="#a397ff"/><path d="M1 17Q9 -11 20 10T39 5" stroke="#ede5ff"/></svg><strong>Stochastic Studio</strong></div><nav><button id=g>01　Genesis</button><button id=r>02　Reflection</button><button id=gir>03　Girsanov</button></nav></header>
+<main><small>Brownian motion　 /　 <span id=num></span></small>
+<h1 id=title></h1><p id=desc hidden></p>
+<details id=lesson><summary>Concept, equations &amp; visualization</summary>
+<div class=reading><h2 id=conceptTitle></h2><p id=intuition></p><div class=math id=formula></div><p id=note></p><div id=walk></div>
+<h3>Simulation and geometry</h3><div id=method></div></div></details>
+<section><article><div class=tools>
+<div id=primaryBar><div id=chap hidden><button id=gen>Genesis</button><button id=refl>Reflection</button><button id=girFull>Girsanov</button></div><div class=group id=modes aria-label="Visualization">
+<button type=button>Sculpture</button><button type=button>Paths</button><button type=button>Density</button>
+</div><button id=full>⛶ Full screen</button></div>
+<div id=viewBar><div class=group id=camera><button id=pan>Pan</button><button id=minus aria-label="Zoom out">−</button><button id=plus aria-label="Zoom in">+</button><button id=home>Reset view</button></div><button id=toggle hidden>Hide controls</button><select id=quickSpeed hidden aria-label="Full screen speed"></select><button id=quickX hidden>▶ Sweep barrier</button><button id=action hidden>Play</button><span id=live></span><span class=muted id=hint></span></div>
+</div>
+<canvas id=plot aria-label="Brownian motion visualization"></canvas><div id=guide>Drag to orbit · Shift-drag or Pan to move · Scroll or pinch to zoom</div><div class=legend id=key></div>
+<div id=layers role=group aria-label="Display options"><small>Show</small>
+<label><input type=checkbox id=showMean checked>Mean</label>
+<label><input type=checkbox id=band1>±1 SD</label>
+<label><input type=checkbox id=band2>±2 SD</label>
+<label><input type=checkbox id=band3>±3 SD</label>
+<label><input type=checkbox id=showStats checked>Statistics</label></div></article>
+<aside><div class=row><small>Parameters</small><button id=reset>↺ Reset</button></div>
+<details id=palette><summary>Theme <span id=themeName></span></summary><p class=muted>Theme saved separately for each view.</p><div id=palettes role=group aria-label="Color themes"></div><p class=muted id=paletteHint></p></details>
+<label for=count><span>Simulation paths<br><span class=muted>Max 10,000,000</span></span> <input id=count type=number min=1 max=10000000 step=1 value=10000 required></label><div id=sizes role=group aria-label="Simulation presets"><button data-size=10000>10K</button><button data-size=50000>50K</button><button data-size=100000>100K</button><button data-size=500000>500K</button><button data-size=1000000>1M</button><button data-size=5000000>5M</button><button data-size=10000000>10M</button></div><div id=building role=status hidden></div><label id=limitLabel for=limit><span>Draw up to<br><span class=muted>Max 1,000 paths</span></span> <input id=limit type=number min=1 max=1000 step=1 value=150 required></label><div id=sample class=muted></div><div id=extras hidden>
+<div id=pathType><label for=selection>Path display</label><select id=selection><option value=hybrid>Hybrid sampling</option><option value=weighted>Weighted sampling</option></select><div id=mixBox><label for=criterion>Rank paths by</label><select id=criterion><option value=weight>Individual weight · Z(T)</option><option value=bars>Weighted bar height · ℚ</option></select><label for=mix><span id=randomPct>70% Random</span><span id=topPct>30% Tail</span></label><input type=range id=mix min=0 max=100 step=5 value=30 aria-label="Tail share">
+<label for=cutoff><span id=cutLabel>Minimum Z(T) percentile</span> <output id=cutPct>90%</output></label>
+<input type=range id=cutoff min=0 max=361 step=1 value=90 aria-label="Minimum Z(T) percentile">
+<div id=eligible class=muted></div></div><div class=muted id=selectionNote></div><label for=weight>Path lighting</label><select id=weight><option value=dynamic>Dynamic · Z(t)</option><option value=terminal>Terminal · Z(T)</option><option value=equal>Original · ℙ</option></select>
+</div>
+<div id=surfaceType><label for=surface>Surface</label><select id=surface><option value=both>Overlay · P and Q</option><option value=p>Original density · P</option><option value=q>Transformed density · Q</option><option value=ratio>Likelihood ratio · Z</option><option value=diff>Difference · Q − P</option></select></div>
+<div id=routeType><label for=route>Comparison</label><select id=route><option value=separate>Separate densities</option><option value=split>Paired paths</option><option value=hist>Terminal density overlay</option></select></div>
+</div><div id=params></div><div id=barTools hidden><span id=direction></span><button id=zero>Set x = 0</button></div><hr>
+<div class=row><small id=playTitle>Uniform sweep</small><select id=speed aria-label="Playback speed"></select></div>
+<details id=composer><summary>Custom sweep <span>Ranges &amp; cycles</span></summary>
+<button id=lookPlay title="Play the suggested ranges in this view’s theme"><span><span id=lookTitle></span><span id=lookInfo></span></span><b>▶</b></button>
+<label for=duration>Loop seconds at 1×<input id=duration type=number min=2 max=600 value=36 required></label>
+<div class=track><span>Min</span><span>Max</span><span>Cycles</span></div><div id=tracks></div>
+<p class=muted id=composerHint></p><button class=primary id=customPlay>▶ Play custom sweep</button></details>
+<div id=animate><select id=pick aria-label="Parameter to sweep"></select><div class=row><button id=play class=primary>▶　Play sweep</button><button id=seed title="Generate new paths">Resample</button></div><p class="muted footer" id=step></p></div>
+<div id=mirror><button id=countPlay style="width:100%">▶ Sweep paths</button><div class=muted style="margin:4px 0 12px">100 → 10M · Log scale</div><button id=sweepX>▶ Sweep barrier</button><div class=muted style="margin:0 0 14px">−2.5 to +2.5 · Fixed paths and horizon</div><button class=primary id=turn style="width:100%">▶　Reflect paths</button><label for=angle>Rotation<output id=deg></output></label><input type=range id=angle min=0 max=180 value=0><div id=tailbox><canvas id=tail aria-label="Two symmetric normal tails"></canvas><div class=muted id=tails></div></div></div></aside></section>
+<div class=stats id=stats></div>
+</main><script src="sample.js?v=30"></script><script src="themes.js?v=38"></script><script src="selection.js?v=37"></script><script src="girsanov.js?v=37"></script><script src="composer.js?v=38"></script><script src="studio.js?v=38"></script></html>

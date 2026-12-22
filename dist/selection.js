@@ -1,0 +1,204 @@
+// Select on the same standardized endpoints and multiplicities as the histogram.
+let displaySeed, ranked, bridgeCache
+function hybridCount(shown){
+ return Math.round(shown*Number($('mix').value)/100)
+}
+// Each 90 slider ticks adds a decimal place in the upper tail.
+function cutoffUnits(){
+ if(flight?.percentile!=null)return flight.percentile
+ const tick=Number($('cutoff').value)
+ return tick===361?100000:100000-(100-tick%90)*10**(3-Math.floor(tick/90))
+}
+function syncMix(){
+ const bars=$('criterion').value==='bars'
+ const name=bars?'Peak':'Tail'
+ const caption=bars?'Bar height percentile':'Minimum Z(T) percentile'
+ $('criterion').options[1].textContent=$('weight').value==='equal'?'Original bar height · ℙ':'Weighted bar height · ℚ'
+ $('cutLabel').textContent=caption
+ $('cutoff').setAttribute('aria-label',caption)
+ $('mix').setAttribute('aria-label',name+' share')
+ const pct=cutoffUnits()/1000+'%'
+ $('cutPct').textContent=pct
+ $('cutoff').setAttribute('aria-valuetext',pct)
+ const share=Number($('mix').value)
+ $('mixBox').hidden=$('selection').value!=='hybrid'
+ $('randomPct').textContent=(100-share)+'% Random'
+ $('topPct').textContent=share+'% '+name
+ $('mix').setAttribute('aria-valuetext',share+'% '+name.toLowerCase()+', '+(100-share)+'% random')
+}
+// Floyd's algorithm samples distinct individual ranks, including each copy
+// in a compressed endpoint group, without allocating an array of N paths.
+function drawRanks(size,count,seed){
+ let state=(seed^0x728ac61d)>>>0
+ const picked=new Set()
+ for(let j=size-count;j<size;j++){
+  state=(state+0x6D2B79F5)>>>0
+  let t=Math.imul(state^(state>>>15),1|state)
+  t^=t+Math.imul(t^(t>>>7),61|t)
+  const i=Math.floor(((t^(t>>>14))>>>0)/4294967296*(j+1))
+  picked.add(picked.has(i)?j:i)
+ }
+ return [...picked].sort((a,b)=>a-b)
+}
+let hybridCache
+// Each individual path inherits its endpoint bar's density. Include all
+// ties at the cutoff and expand in whole bars if too few paths remain.
+function peakPool(chart,random,need,cut){
+ const {heights,bin}=chart
+ const counts=new Uint32Array(heights.length),taken=new Uint32Array(heights.length)
+ for(let i=0;i<ends.length;i++){
+  const j=bin[i]
+  if(j<0)continue
+  counts[j]+=extra?extra.freq[i]:1
+  if(i<random)taken[j]++
+ }
+ const order=Array.from(counts.keys()).filter(j=>counts[j]).sort((a,b)=>heights[b]-heights[a])
+ const target=Math.max(1,Math.ceil(N*(100000-cut)/100000))
+ let total=0,size=0,floor=Infinity,expanded=false
+ const selected=new Set()
+ for(const j of order){
+  if(total>=target&&heights[j]<floor){
+   if(size>=need)break
+   expanded=true
+  }
+  floor=heights[j]
+  selected.add(j)
+  total+=counts[j]
+  size+=counts[j]-taken[j]
+ }
+ // Only off-chart endpoints remain if the requested draw exhausts every bar.
+ const outside=size<need||total<target
+ if(outside)size=N-random
+ return {selected,size,expanded,outside}
+}
+function selectedPaths(kind,shown,tilt,sample,chart){
+ const note=$('selectionNote')
+ const weighted=kind==='weighted',random=weighted?0:shown-hybridCount(shown)
+ const cut=cutoffUnits(),need=shown-random
+ const density=!weighted&&chart
+ const cacheKey=[seed,N,shown,random,cut,Math.sign(tilt)].join(':')
+ if(random===shown||(!density&&tilt===0)||(!weighted&&cut===0)){
+  put($('eligible'),random===shown?'All paths random':(N-random).toLocaleString('en-US')+' eligible · all remaining')
+  put(note,shown+' random · '+(tilt===0?'equal weights':'no filter'))
+  return paths
+ }
+ if(!density&&!weighted&&hybridCache?.key===cacheKey){
+  put($('eligible'),hybridCache.pool)
+  put(note,hybridCache.note)
+  return hybridCache.out
+ }
+ if(displaySeed!==seed){
+  displaySeed=seed
+  ranked=prefix.ends.map((_,i)=>i).sort((i,j)=>prefix.ends[i]-prefix.ends[j])
+  bridgeCache=new Map()
+ }
+ const out=[],next=new Map()
+ function add(i,copy){
+  if(i<paths.length){out.push(paths[i]);return}
+  const b=ends[i],group=i>=prefixSize
+  const id=group?Math.floor((b+8)*resolution)+prefixSize:i
+  const key=id+':'+copy
+  let item=next.get(key)||bridgeCache.get(key)
+  if(!item||item.p[n]!==b){
+   // Conditional on B(1)=b, W(t)+t(b-W(1)) has the correct bridge law.
+   let state=(seed^Math.imul(id+1,0x9e3779b1)^Math.imul(copy+1,0x85ebca6b))>>>0
+   function u(){state=(Math.imul(state,1664525)+1013904223)>>>0;return (state+.5)/4294967296}
+   const p=new Float64Array(n+1)
+   for(let j=1;j<=n;j++)p[j]=p[j-1]+Math.sqrt(-2*Math.log(u())/n)*Math.cos(2*Math.PI*u())
+   for(let j=1;j<n;j++)p[j]+=j/n*(b-p[n])
+   p[n]=b
+   item={p}
+  }
+  next.set(key,item)
+  out.push(item)
+ }
+ for(let i=0;i<random;i++)out.push(paths[i])
+ if(density){
+  const {selected,size,expanded,outside}=peakPool(chart,random,need,cut)
+  chart.selected=selected
+  // Persistent random priorities keep shared paths visible as the peak moves.
+  // Thin candidates before sorting. If too few survive, use the full pool.
+  if(flight||$('pick').value==='motion'){
+   const candidates=[],threshold=Math.min(1,(2*need+32)/size)
+   for(let i=random;i<ends.length;i++){
+    if(!outside&&!selected.has(chart.bin[i]))continue
+    const m=extra?extra.freq[i]:1
+    for(let copy=0;copy<m;copy++){
+     let h=Math.imul(i+1,0x9e3779b1)^Math.imul(copy+1,0x85ebca6b)^seed
+     h=Math.imul(h^(h>>>16),0x7feb352d)
+     h=Math.imul(h^(h>>>15),0x846ca68b)
+     const priority=((h^(h>>>16))>>>0)/4294967296
+     if(priority<threshold)candidates.push({priority,i,copy})
+    }
+   }
+   if(candidates.length>=need){
+    candidates.sort((a,b)=>a.priority-b.priority)
+    for(let j=0;j<need;j++)add(candidates[j].i,candidates[j].copy)
+   }
+  }
+  const ranks=out.length===shown?[]:drawRanks(size,need,seed)
+  let seen=0,used=0
+  for(let i=random;i<ends.length&&used<ranks.length;i++){
+   if(!outside&&!selected.has(chart.bin[i]))continue
+   const m=extra?extra.freq[i]:1
+   while(used<need&&ranks[used]<seen+m)add(i,ranks[used++]-seen)
+   seen+=m
+  }
+  bridgeCache=next
+  put($('eligible'),size.toLocaleString('en-US')+' eligible · '+selected.size+(selected.size===1?' bar':' bars')+(outside?' + outside range':expanded?' · expanded':''))
+  put(note,random+' random · '+need+' from peak region')
+  return out
+ }
+ // Merge the sorted prefix with the already ordered endpoint groups.
+ const inc=weighted||tilt<0?1:-1
+ let j=inc===1?0:ranked.length-1,k=inc===1?prefixSize:ends.length-1
+ const startJ=j,startK=k
+ function nextIndex(){
+  while(j>=0&&j<ranked.length&&ranked[j]>=N)j+=inc
+  const a=ranked[j],hasGroup=k>=prefixSize&&k<ends.length
+  if(hasGroup&&(a===undefined||inc*(ends[k]-ends[a])<0)){const i=k;k+=inc;return i}
+  j+=inc
+  return a
+ }
+ let ranks,used=0,seen=0,pool=''
+ if(!weighted){
+  // Rank against the full simulation first, then exclude the random paths.
+  const target=Math.max(1,Math.ceil(N*(100000-cut)/100000))
+  let total=0,eligible=0
+  while(total<target){
+   const i=nextIndex(),m=extra?extra.freq[i]:1
+   total+=m
+   if(i>=random)eligible+=m
+  }
+  const size=Math.max(need,eligible)
+  pool=eligible.toLocaleString('en-US')+' eligible'+(eligible<need?' · expanded to '+need:' after random draw')
+  put($('eligible'),pool)
+  ranks=drawRanks(size,need,seed)
+  j=startJ;k=startK
+ }
+ const unit=sample.total/shown
+ const offset=((Math.imul(seed^0x95ab23,2654435761)>>>0)+.5)/4294967296
+ let cumulative=0
+ while(out.length<shown){
+  const i=nextIndex()
+  if(i===undefined)break
+  if(i<random)continue
+  const m=extra?extra.freq[i]:1
+  if(weighted){
+   // Systematic resampling with a fixed random offset across animation frames.
+   const mass=sample.weights[i]
+   while(out.length<shown&&(out.length+offset)*unit<cumulative+mass){
+    const copy=Math.floor(((out.length+offset)*unit-cumulative)*m/mass)
+    add(i,Math.max(0,Math.min(m-1,copy)))
+   }
+   cumulative+=mass
+  }else{
+   while(used<need&&ranks[used]<seen+m)add(i,ranks[used++]-seen)
+   seen+=m
+  }
+ }
+ bridgeCache=next
+ put(note,weighted?'Sampled by Z(T) · repeats can overlap.':random+' random · '+(shown-random)+' tail')
+ if(!weighted)hybridCache={key:cacheKey,out,pool,note:note.textContent}
+ return out
+}
