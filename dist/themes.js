@@ -94,7 +94,7 @@ function applyTheme(theme){
  if(initialized)queueDraw()
 }
 const viewThemes=new Map()
-function viewKey(){return (gir?'g':ref?'r':'b')+mode}
+function viewKey(){return (gbm?'m':gir?'g':ref?'r':'b')+mode}
 function restoreTheme(){
  const key=viewKey()
  let name=viewThemes.get(key)
@@ -120,7 +120,7 @@ function initThemes(){
 }
 
 function updatePalettePreview(){
- const weights=gir&&mode===0
+ const weights=gbm||gir&&mode===0
  const mono=singleHue
  const duo=themes.slice(12).some(t=>t[2][0]===seriesA)
  const time=!gir&&!ref&&mode!==1
@@ -131,5 +131,5 @@ function updatePalettePreview(){
   button.style.setProperty('--preview',preview)
   if(a===seriesA)$('palette').style.setProperty('--chip',preview)
  }
- $('paletteHint').textContent=weights&&duo?'Left hue below 1 · Neutral at 1 · Right hue above 1':weights&&mono?'Brighter paths carry more weight. The midpoint marks 1.':weights?'Low weight → 1 → high weight. The scale stays fixed across themes.':ref?'Returning paths · Paths beyond the barrier · First hits':time?'Surface color follows time from left to right in the preview.':!gir?'Paths · Endpoint bars · Mean':mode===1?'Original · Transformed · Intersection':'Drifted paths · Reweighted paths · Exact'
+ $('paletteHint').textContent=gbm?gbPalette():weights&&duo?'Left hue below 1 · Neutral at 1 · Right hue above 1':weights&&mono?'Brighter paths carry more weight. The midpoint marks 1.':weights?'Low weight → 1 → high weight. The scale stays fixed across themes.':ref?'Returning paths · Paths beyond the barrier · First hits':time?'Surface color follows time from left to right in the preview.':!gir?'Paths · Endpoint bars · Mean':mode===1?'Original · Transformed · Intersection':'Drifted paths · Reweighted paths · Exact'
 }

@@ -1,5 +1,5 @@
 // Select on the same standardized endpoints and multiplicities as the histogram.
-let displaySeed, ranked, bridgeCache
+let displaySeed, ranked, bridgeCache, rankSource
 function hybridCount(shown){
  return Math.round(shown*Number($('mix').value)/100)
 }
@@ -71,16 +71,70 @@ function peakPool(chart,random,need,cut){
  if(outside)size=N-random
  return {selected,size,expanded,outside}
 }
-function selectedPaths(kind,shown,tilt,sample,chart){
+// A visible grid can be reused directly. Keep its live tip separate, since
+// T may fall between columns. Hidden draws use their own deterministic grid.
+function girTrajectory(history,i,copy=0){
+ if(!history)return paths[i]
+ const p=history.curves[i]||chronologicalPath(i,history.T,copy)
+ return {p,end:history.z[i]*Math.sqrt(history.T)}
+}
+function girRandomPaths(history,shown){
+ return history?Array.from({length:shown},(_,i)=>girTrajectory(history,i)):paths
+}
+// Treat every path as an independent Poisson process with rate Z(T).
+// Their merged arrival sequence gives exact draws with replacement. Hold
+// the underlying random clocks fixed between frames, so a small change in
+// T only changes paths with arrivals near the requested draw cutoff.
+function girWeighted(history,weights,shown){
+ const size=weights.length
+ const heap=new Uint32Array(size),time=new Float64Array(size),states=new Uint32Array(size)
+ function uniform(i){
+  const x=states[i]=(states[i]+0x6D2B79F5)>>>0
+  let t=Math.imul(x^(x>>>15),1|x)
+  t^=t+Math.imul(t^(t>>>7),61|t)
+  return (((t^(t>>>14))>>>0)+.5)/4294967296
+ }
+ function sink(k){
+  const i=heap[k]
+  for(let child=2*k+1;child<size;child=2*k+1){
+   if(child+1<size&&time[heap[child+1]]<time[heap[child]])child++
+   if(time[i]<=time[heap[child]])break
+   heap[k]=heap[child];k=child
+  }
+  heap[k]=i
+ }
+ for(let i=0;i<size;i++){
+  const id=i<prefixSize?i:prefixSize+Math.floor((ends[i]+8)*resolution)
+  states[i]=seed^0xb53e5349^Math.imul(id+1,0x9e3779b1)
+  heap[i]=i
+  time[i]=-Math.log(uniform(i))/weights[i]
+ }
+ for(let i=(size>>1)-1;i>=0;i--)sink(i)
+ const result=[],used=new Map()
+ for(let k=0;k<shown;k++){
+  const i=heap[0],copy=i<prefixSize?0:Math.floor(uniform(i)*extra.freq[i])
+  const key=i+':'+copy
+  if(!used.has(key))used.set(key,girTrajectory(history,i,copy))
+  result.push(used.get(key))
+  time[i]-=Math.log(uniform(i))/weights[i]
+  sink(0)
+ }
+ return result
+}
+function selectedPaths(kind,shown,tilt,sample,chart,history=null){
  const note=$('selectionNote')
  const weighted=kind==='weighted',random=weighted?0:shown-hybridCount(shown)
  const cut=cutoffUnits(),need=shown-random
  const density=!weighted&&chart
- const cacheKey=[seed,N,shown,random,cut,Math.sign(tilt)].join(':')
+ const cacheKey=[seed,N,shown,random,cut,Math.sign(tilt),history?.T].join(':')
  if(random===shown||(!density&&tilt===0)||(!weighted&&cut===0)){
   put($('eligible'),random===shown?'All paths random':(N-random).toLocaleString('en-US')+' eligible · all remaining')
   put(note,shown+' random · '+(tilt===0?'equal weights':'no filter'))
-  return paths
+  return girRandomPaths(history,shown)
+ }
+ if(weighted&&history){
+  put(note,'Sampled by Z(T) · repeats can overlap.')
+  return girWeighted(history,sample.weights,shown)
  }
  if(!density&&!weighted&&hybridCache?.key===cacheKey){
   put($('eligible'),hybridCache.pool)
@@ -89,12 +143,17 @@ function selectedPaths(kind,shown,tilt,sample,chart){
  }
  if(displaySeed!==seed){
   displaySeed=seed
-  ranked=prefix.ends.map((_,i)=>i).sort((i,j)=>prefix.ends[i]-prefix.ends[j])
   bridgeCache=new Map()
  }
  const out=[],next=new Map()
  function add(i,copy){
-  if(i<paths.length){out.push(paths[i]);return}
+  if(i<paths.length){out.push(girTrajectory(history,i));return}
+  if(history){
+   const key=i+':'+copy
+   if(!next.has(key))next.set(key,girTrajectory(history,i,copy))
+   out.push(next.get(key))
+   return
+  }
   const b=ends[i],group=i>=prefixSize
   const id=group?Math.floor((b+8)*resolution)+prefixSize:i
   const key=id+':'+copy
@@ -112,13 +171,13 @@ function selectedPaths(kind,shown,tilt,sample,chart){
   next.set(key,item)
   out.push(item)
  }
- for(let i=0;i<random;i++)out.push(paths[i])
+ for(let i=0;i<random;i++)out.push(girTrajectory(history,i))
  if(density){
   const {selected,size,expanded,outside}=peakPool(chart,random,need,cut)
   chart.selected=selected
   // Persistent random priorities keep shared paths visible as the peak moves.
   // Thin candidates before sorting. If too few survive, use the full pool.
-  if(flight||$('pick').value==='motion'){
+  if(flight||history){
    const candidates=[],threshold=Math.min(1,(2*need+32)/size)
    for(let i=random;i<ends.length;i++){
     if(!outside&&!selected.has(chart.bin[i]))continue
@@ -144,19 +203,26 @@ function selectedPaths(kind,shown,tilt,sample,chart){
    while(used<need&&ranks[used]<seen+m)add(i,ranks[used++]-seen)
    seen+=m
   }
-  bridgeCache=next
+  if(!history)bridgeCache=next
   put($('eligible'),size.toLocaleString('en-US')+' eligible · '+selected.size+(selected.size===1?' bar':' bars')+(outside?' + outside range':expanded?' · expanded':''))
   put(note,random+' random · '+need+' from peak region')
   return out
  }
- // Merge the sorted prefix with the already ordered endpoint groups.
+ // A percentile filter must rank the current endpoints. Merge their sorted
+ // prefix with the compressed groups, which are already in ascending order.
+ const source=history?.z||prefix.ends,values=history?.z||ends
+ if(rankSource!==source){
+  rankSource=source
+  ranked=Array.from({length:Math.min(prefixSize,source.length)},(_,i)=>i)
+  ranked.sort((i,j)=>source[i]-source[j])
+ }
  const inc=weighted||tilt<0?1:-1
  let j=inc===1?0:ranked.length-1,k=inc===1?prefixSize:ends.length-1
  const startJ=j,startK=k
  function nextIndex(){
   while(j>=0&&j<ranked.length&&ranked[j]>=N)j+=inc
   const a=ranked[j],hasGroup=k>=prefixSize&&k<ends.length
-  if(hasGroup&&(a===undefined||inc*(ends[k]-ends[a])<0)){const i=k;k+=inc;return i}
+  if(hasGroup&&(a===undefined||inc*(values[k]-values[a])<0)){const i=k;k+=inc;return i}
   j+=inc
   return a
  }
@@ -197,7 +263,7 @@ function selectedPaths(kind,shown,tilt,sample,chart){
    seen+=m
   }
  }
- bridgeCache=next
+ if(!history)bridgeCache=next
  put(note,weighted?'Sampled by Z(T) · repeats can overlap.':random+' random · '+(shown-random)+' tail')
  if(!weighted)hybridCache={key:cacheKey,out,pool,note:note.textContent}
  return out

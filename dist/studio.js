@@ -29,7 +29,8 @@ for(const id of ['speed','quickSpeed']){
  select.value='1'
  select.onchange=()=>{$(id==='speed'?'quickSpeed':'speed').value=select.value}
 }
-function stop(){if(flight)clearFlight();$('cutoff').disabled=false;counting=false;$('countPlay').textContent='▶ Sweep paths';generation++;cancelAnimationFrame(barrierAnim);barrierAnim=null;$('sweepX').textContent='▶ Sweep barrier';cancelAnimationFrame(timer);timer=null;cancelAnimationFrame(anim);anim=null;cancelAnimationFrame(pending);pending=0;$('play').textContent='▶　Play sweep';$('turn').textContent='▶　Reflect paths'}
+let pausedTime=false
+function stop(){pausedTime=false;if(flight)clearFlight();$('cutoff').disabled=false;counting=false;$('countPlay').textContent='▶ Sweep paths';generation++;cancelAnimationFrame(barrierAnim);barrierAnim=null;$('sweepX').textContent='▶ Sweep barrier';cancelAnimationFrame(timer);timer=null;cancelAnimationFrame(anim);anim=null;cancelAnimationFrame(pending);pending=0;$('play').textContent='▶　Play sweep';$('turn').textContent='▶　Reflect paths'}
 let gir=false,gPick="tilt",gLast=0
 let pending=0,initialized=false,selectedSweep='T',lastModes=[0,0]
 function queueDraw(){
@@ -38,16 +39,15 @@ function queueDraw(){
 }
 let pathStats=false,otherStats=true
 function chooseView(index){
+ if(gbm)return gbView(index)
  if(flight)stop()
  $('showStats').checked=gir&&index===0?pathStats:otherStats
  if(mode!==index)lockedPath=null
  mode=index
+ gbTimeControls()
  restoreTheme()
  syncDisplay();if(gir)gLast=index;else lastModes[+ref]=index
- for(const [i,b] of Array.from($('modes').children).entries()){
-  b.classList.toggle('on',i===index)
-  b.setAttribute('aria-pressed',String(i===index))
- }
+ syncViewChoice()
  if(gir){syncGView();renderComposer();queueDraw();return}
  $('camera').hidden=$('guide').hidden=ref||mode===1
  $('limitLabel').hidden=ref?mode===1:mode===2
@@ -56,7 +56,7 @@ function chooseView(index){
  queueDraw()
 }
 function selectChapter(r){
- if(initialized&&(gir?2:ref)===r)return
+ if(initialized&&(gbm?3:gir?2:ref)===r)return
  pointers.clear()
  setup(r)
  scene.querySelector('aside').scrollTop=0
@@ -70,45 +70,62 @@ function respond(b,fn){
  b.addEventListener('click',fn)
 }
 for(const [i,b] of Array.from($('modes').children).entries())respond(b,()=>{if(i!==mode&&!b.hidden)chooseView(i)})
-for(const id of ['g','gen','r','refl','gir','girFull']){
- const button=$(id),target=id.startsWith('gir')?2:id==='r'||id==='refl'
- button.addEventListener('click',()=>selectChapter(target))
- button.addEventListener('pointerdown',e=>{
-  if(e.isPrimary&&e.button===0&&e.pointerType==='mouse')selectChapter(target)
- })
+const chapters=[false,true,2,3],chapterButtons=[...document.querySelectorAll('header nav button')]
+chapterButtons.forEach((button,index)=>{
+ $('chap').add(new Option(button.textContent.replace('　','  '),index))
+ respond(button,()=>selectChapter(chapters[index]))
+})
+$('chap').onchange=()=>selectChapter(chapters[$('chap').selectedIndex])
+$('viewChoice').onchange=()=>chooseView($('viewChoice').selectedIndex)
+function setViewNames(names){
+ $('viewChoice').replaceChildren(...names.map((name,i)=>new Option(name,i)))
+ for(const [i,b] of [...$('modes').children].entries()){
+  b.hidden=i>=names.length;b.textContent=names[i]||''
+ }
+}
+function syncViewChoice(){
+ $('viewChoice').selectedIndex=mode
+ for(const [i,b] of [...$('modes').children].entries()){
+  b.classList.toggle('on',i===mode)
+  b.setAttribute('aria-pressed',String(i===mode))
+ }
 }
 document.addEventListener('keydown',e=>{
  if(!scene.classList.contains('big')||e.repeat||e.metaKey||e.altKey||e.ctrlKey||e.target.matches('input,select,textarea'))return
- if(['1','2','3'].includes(e.key)){e.preventDefault();selectChapter(e.key==='3'?2:e.key==='2')}
+ if(['1','2','3','4'].includes(e.key)){e.preventDefault();selectChapter(chapters[+e.key-1])}
 })
 function setup(r){
+ heldSlider=null;labelLayout=null
  initialized=true
- if(gir)gPick=$('pick').value==='motion'?'tilt':$('pick').value
- else if(!ref&&$('pick').value)selectedSweep=$('pick').value
- gir=r===2;r=r===true
+ if(gir)gPick=$('pick').value
+ else if(!gbm&&!ref&&$('pick').value)selectedSweep=$('pick').value
+ if(gbm)gbLeave()
+ $('chap').selectedIndex=chapters.indexOf(r)
+ chapterButtons.forEach((b,i)=>{
+  b.classList.toggle('on',chapters[i]===r)
+  b.setAttribute('aria-pressed',String(chapters[i]===r))
+ })
+ gbm=r===3;gir=r===2;r=r===true
+ scene.classList.toggle('gbm',gbm)
+ $('gbTools').hidden=$('gbScenes').hidden=!gbm
  $('lesson').open=false
  $('extras').hidden=!gir
- for(const id of ['gir','girFull']){$(id).className=gir?'on':'';$(id).setAttribute('aria-pressed',String(gir))}
  for(const el of $('layers').querySelectorAll('label'))el.hidden=gir&&!el.contains($('showStats'))
- stop();lockedPath=null;ref=r;$('playTitle').textContent=r?'Playback speed':'Uniform sweep';$('gen').className=r||gir?'':'on';$('refl').className=r?'on':'';mode=0;theta=0
- $('g').className=r||gir?'':'on';$('r').className=r?'on':''
+ stop();lockedPath=null;ref=r;$('playTitle').textContent=r?'Playback speed':'Uniform sweep';mode=0;theta=0
  $('num').textContent=r?'02':'01';$('title').textContent=r?'Reflection principle':'Genesis'
  $('desc').textContent=r?'Rotate the returning paths about the barrier from their first hit. Watch where their endpoints land.':'Follow the paths from a single point and see how their probability density spreads over time.'
  $('barTools').hidden=!r;$('animate').hidden=r;$('mirror').hidden=!r
  if(gir){$('num').textContent='03';$('title').textContent='Girsanov';$('desc').textContent='Watch probability shift across the same paths, then compare reweighted paths with drifted paths.'}
+ if(gbm)return gbEnter()
  let keys=gir?['tilt','T']:r?['T','x']:['T','mu','s']
  $('params').innerHTML=keys.map(k=>{let [name,min,max,step]=spec[k];return '<label for="'+k+'">'+name+'<output id="o'+k+'"></output></label><input type=range id="'+k+'" min="'+min+'" max="'+max+'" step="'+(k==='x'?0.01:0.001)+'" value="'+v[k]+'">'}).join('')
- for(let k of keys)$(k).oninput=()=>{stop();lockedPath=null;theta=0;v[k]=+$(k).value;if(k==='x')barrierText();queueDraw()}
+ for(let k of keys)$(k).oninput=()=>{stop();if(!(ref&&gbProgress&&k==='T')){lockedPath=null;theta=0}v[k]=+$(k).value;if(k==='x')barrierText();queueDraw()}
  $('pick').innerHTML=keys.map(k=>'<option value="'+k+'">'+spec[k][0]+'</option>').join('')
  if(!r){
   $('pick').add(new Option('Simulation paths · N','count'))
   $('pick').value=gir?gPick:selectedSweep
  }
- const names=gir?['Illuminated paths','Density surfaces','Two routes']:r?['Ensemble','Single path']:['Sculpture','Paths','Density']
- for(const [i,b] of Array.from($('modes').children).entries()){
-  b.hidden=i>=names.length;b.textContent=names[i]||''
- }
- for(const id of ['g','gen','r','refl'])$(id).setAttribute('aria-pressed',String($(id).classList.contains('on')))
+ setViewNames(gir?['Illuminated paths','Density surfaces','Two routes']:r?['Ensemble','Single path']:['Sculpture','Paths','Density'])
  chooseView(gir?gLast:lastModes[+r])
  put($('hint'),gir?'Brownian motion · ℙ → ℚ':r?'Standard Brownian motion':'Drag to rotate in 3D')
  if(r)barrierText()
@@ -116,10 +133,17 @@ function setup(r){
   $('formula').textContent='X(t) = μt + σB(t)　 ·　 X(t) ∼ N(μt, σ²t)'
   $('note').textContent='The theoretical mean is μt. Each band spans μt ± kσ√t at time t. The bands show pointwise dispersion, not the probability of staying inside the band over the whole path.'
  }
- $('method').textContent=r?'B starts at zero with zero drift and unit volatility. Counts use all original paths, including crossings between grid points. For each interval we sample the conditional Brownian bridge maximum or minimum exactly for the chosen side. Its time is not simulated, so the drawing approximates the first hit by interpolation, inserting a midpoint extremum for a hidden crossing. Only the post-hit part of returning paths rotates. The normal curve shows theoretical probabilities. Bands describe the original process before reflection, with mean zero and standard deviation √t.':'The same standardized paths are scaled by √T on a grid of 256 increments. Sweeping T uses Brownian scaling, so the same normalized path spans each horizon. Resample changes the seed. For clarity the drawing uses a subset of paths. The surface is analytical, starting at T/32 to avoid the point mass at zero. The axes stay fixed throughout each sweep. Their scales depend on the remaining parameters and the full range of the selected input. Compare numerical spreads using the standard deviation below the plot. The histogram uses all endpoints.'
- chapterGuide()
- $('method').textContent+=' Up to 10,000 paths use the full grid. Larger samples add exact Gaussian endpoints and sample the upper and lower one-sided extrema using the Brownian bridge law. For fast sweeps, additional endpoints and extrema are grouped at 1/16,384 of a standard deviation. We use each endpoint group’s mean and count for weighting. Up to 1,000 paths can be drawn at once. The path-count sweep increases N from your current sample size to 10 million, preserving earlier draws. At the maximum, press play again to restart from 100.'
+ studioLesson()
  queueDraw()
+}
+function studioLesson(){
+ chapterGuide()
+ if(ref)$('method').textContent='B starts at zero with zero drift and unit volatility. A Brownian bridge samples the extremum on the chosen side between grid points. The first hit time is interpolated for display. Only the portion after a hit rotates for paths that return. The bands describe the original process. '
+ else if(!gir)$('method').textContent='The histogram uses every endpoint. The surface is analytical and begins at a positive time to avoid the point mass at zero. The same scale is used throughout a sweep. '
+ const grid=gbProgress?'The first 10,000 draws use a fixed Brownian grid of 256 steps per year. The last partial increment is scaled by the square root of the elapsed fraction. This preserves the variance at T. Independent increments hold on the grid. ':'Each path uses 256 Brownian increments over the selected horizon. '
+ $('method').textContent+=' '+grid+'Up to 1,000 paths are drawn. Larger samples add grouped Gaussian endpoints above 10,000, scaled by √T at each horizon.'
+ if(ref)$('method').textContent+=' Additional extrema use the corresponding one-sided bridge law.'
+ if(gir&&gbProgress)$('method').textContent+=' If a grouped endpoint is selected for display, its path is a conditional bridge to the current endpoint and may change as T moves.'
 }
 const bands=[[3,'#f699d9'],[2,'#83b4ff'],[1,'#65ffd0']]
 const display={mean:true,stats:true}
@@ -150,12 +174,11 @@ function syncDisplay(){
 $('layers').onchange=syncDisplay
 $('zero').onclick=()=>{$('x').value=0;$('x').oninput()}
 function barrierText(){
- const neg=v.x<0,op=neg?'≤':'≥',extreme=neg?'min':'max'
+ const neg=v.x<0
  put($('direction'),v.x===0?'Hit at t = 0':neg?'Lower barrier':'Upper barrier')
- $('formula').innerHTML=v.x===0?'B(0) = 0　 ·　 τ₀ = 0　 ·　 P(τ₀ ≤ T) = 1':
-  '<span>P('+extreme+'<sub>0 ≤ t ≤ T</sub> B(t) '+op+' x)</span> <span>= P(τ<sub>x</sub> ≤ T)</span> <span>= 2P(B(T) '+op+' x)</span><br><span>= 2Φ(−|x| / √T)</span> <span>= <em style="color:'+(neg?seriesB:seriesA)+'">P(N(0,T) ≤ −|x|)</em> + <em style="color:'+(neg?seriesA:seriesB)+'">P(N(0,T) ≥ |x|)</em></span>'
- $('note').textContent=v.x===0?'All paths hit zero at the start. Reflection about zero pairs positive and negative endpoints.':
- 'Every path ending '+(neg?'below':'above')+' x has reached it. Symmetry of Brownian increments after the first hit pairs these paths with equally likely paths that hit and finish '+(neg?'above':'below')+' x. The opposite Gaussian tail has the same probability as the group that crosses and returns. It illustrates symmetry and does not plot the original endpoints of that group.'
+ // Both cases stay visible. Only the tail colors follow the plot.
+ $('walk').style.setProperty('--left-tail',neg?seriesB:seriesA)
+ $('walk').style.setProperty('--right-tail',neg?seriesA:seriesB)
 }
 function context(id){
  let el=$(id),w=el.clientWidth,h=el.clientHeight,d=Math.min(2,devicePixelRatio)
@@ -168,46 +191,297 @@ function line(c,pts,color,width=1,fill){
 }
 function dot(c,p,color,r){c.fillStyle=color;c.beginPath();c.arc(...p,r,0,Math.PI*2);c.fill()}
 function label(c,x,y,s,color='#a8b3d0'){c.fillStyle=color;c.fillText(s,x,y)}
+// A tick is a coordinate; only the initial point and active horizon carry values.
+const axisNumber=x=>String(Number(x.toFixed(3)))
+const tickNumber=x=>Math.abs(x)>=100?String(Math.round(x)):Math.abs(x)<.1&&x!==0?String(Number(x.toPrecision(2))):String(Number(x.toFixed(2)))
+const horizonLabel=(t,years=false)=>{
+ const value=axisNumber(t)
+ return 'T = '+value+(years?(value==='1'?' year':' years'):'')
+}
+
+// Range inputs are recreated on chapter changes. Track the gesture outside
+// their input handlers, which stop playback on each change.
+let heldSlider=null
+function holdSlider(e){
+ if(e.target.matches('input[type=range]'))heldSlider=e.target
+}
+function releaseSlider(){
+ if(!heldSlider)return
+ heldSlider=null
+ queueDraw()
+}
+document.addEventListener('pointerdown',holdSlider,true)
+document.addEventListener('keydown',e=>{
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key))holdSlider(e)
+},true)
+for(const event of ['pointerup','pointercancel','keyup','blur'])window.addEventListener(event,releaseSlider)
+document.addEventListener('focusout',e=>{if(e.target===heldSlider)releaseSlider()})
+function movingInput(key){
+ if(heldSlider?.id===key)return true
+ if(flightRunning)return !!flight.rows[key]
+ if(key==='x')return barrierAnim!=null
+ const sweep=$('pick').value
+ return timer!=null&&!counting&&sweep===key
+}
+// Cache only screen coordinates, never values, for the current projection.
+// On a pause or release the normal collision solver gets the last frame.
+let labelLayout
+function chartLayout(w,h){
+ const key=[viewKey(),w,h,yaw,pitch,zoom,panX,panY].join('|')
+ const hold=!!heldSlider||flightRunning||timer!=null||barrierAnim!=null||anim!=null
+ if(!hold||!labelLayout||labelLayout.key!==key||labelLayout.flight!==flight){
+  labelLayout={key,flight,points:new Map()}
+ }
+ return labelLayout.points
+}
+function horizonReadout(c,right,y,T,years){
+ c.save()
+ c.textAlign='left'
+ const width=c.measureText(years?'T = 0.000 years':'T = 0.000').width
+ label(c,Math.max(4,right-width),y,horizonLabel(T,years),accent)
+ c.restore()
+}
+// Sample the projected curves into a small mask so annotations can avoid bright peaks.
+function curveMask(w,h){
+ const cols=Math.ceil(w/6),cells=new Uint8Array(cols*Math.ceil(h/6))
+ return {
+  add(pts){
+   for(let i=0;i<pts.length;i+=2){
+    const [x,y]=pts[i]
+    if(x>=0&&x<w&&y>=0&&y<h)cells[Math.floor(y/6)*cols+Math.floor(x/6)]=1
+   }
+  },
+  touches(x,y,r){
+   for(let j=Math.max(0,Math.floor((y-9)/6));j<=(y+9)/6;j++){
+    for(let i=Math.max(0,Math.floor((x-r)/6));i<cols&&i<=(x+r)/6;i++)if(cells[j*cols+i])return true
+   }
+   return false
+  }
+ }
+}
+function axisLetter(c,x,y,symbol,w){
+ c.save()
+ c.textAlign='center';c.textBaseline='middle'
+ c.font=w<500?'italic 600 14px serif':'italic 600 17px serif'
+ c.shadowColor='#06080f';c.shadowBlur=3
+ label(c,x,y,symbol,'#e1ebff')
+ c.restore()
+}
+function floorLabels(c,w,h,{at,lo,hi,symbol,T,end,timeEdge=end,initial=0,years=false,valuation,mask}){
+ const ink='#bdcbe3',zero=at(lo),cap=at(hi),spots=[]
+ const orbit=flightRunning&&flight.rows.yaw
+ const points=orbit?null:chartLayout(w,h)
+ const movingT=movingInput(years?'years':'T')
+ c.save()
+ c.font=(w<500?'10':'12')+'px monospace'
+ c.textAlign='center'
+ const inView=([x,y])=>x>=0&&x<=w&&y>=0&&y<=h
+ const unit=([x,y])=>{const n=Math.hypot(x,y)||1;return [x/n,y/n]}
+ const [vx,vy]=unit([cap[0]-zero[0],cap[1]-zero[1]])
+ const [tx,ty]=unit([timeEdge[0]-zero[0],timeEdge[1]-zero[1]])
+ const side=vx*ty-vy*tx>=0?1:-1
+ const outward=[side*vy,-side*vx],below=[-side*ty,side*tx]
+ // The two outward normals define the exterior of the projected grid. Allow
+ // for the whole text box, including when labels must shift at a screen edge.
+ const upper=[-below[0],-below[1]],near=[-outward[0],-outward[1]]
+ function mark(id,pt,text,dir,color=ink,gap=7){
+  if(!inView(pt))return
+  const r=c.measureText(text).width/2+2
+  const extent=([a,b])=>r*Math.abs(a)+7*Math.abs(b)
+  const distance=extent(dir)+gap
+  const outside=(x,y,p,n)=>(x-p[0])*n[0]+(y-p[1])*n[1]>=extent(n)+2
+  let pick=points.get(id)
+  const locked=!!pick
+  search:for(let move=0;!locked&&move<=130;move+=9){
+   for(const shift of [0,13,-13,26,-26,42,-42,60,-60]){
+    const x=Math.max(r+2,Math.min(w-r-2,pt[0]+dir[0]*(distance+move)-dir[1]*shift))
+    const y=Math.max(10,Math.min(h-10,pt[1]+dir[1]*(distance+move)+dir[0]*shift))
+    if(!outside(x,y,zero,outward)&&!outside(x,y,zero,below)&&!outside(x,y,cap,upper)
+     &&!(valuation&&outside(x,y,timeEdge,near)))continue
+    if(spots.some(([a,b,k])=>Math.abs(a-x)<r+k&&Math.abs(b-y)<16))continue
+    const score=Math.hypot(x-pt[0],y-pt[1])+Math.abs(shift)*.35+(mask?.touches(x,y,r)?90:0)
+    if(!pick||score<pick.score)pick={x,y,score}
+    if(score<=distance+move+1)break search
+   }
+  }
+  if(!pick){
+   if(text.includes('₀='))mark(id,pt,symbol+'₀',dir,color)
+   return
+  }
+  points.set(id,pick)
+  const {x,y}=pick
+  spots.push([x,y,r])
+  const dist=Math.hypot(x-pt[0],y-pt[1])
+  if(dist>distance+7&&dist<Math.max(74,Math.hypot(w,h)*.18)){
+   const k=Math.min((r+1)/Math.abs(x-pt[0]),9/Math.abs(y-pt[1]))
+   line(c,[pt,[x+k*(pt[0]-x),y+k*(pt[1]-y)]],'#bccded99',.8)
+  }
+  // A longer number during a drag must still fit its reserved margin.
+  const room=2*Math.min(x-2,w-x-2)
+  if(locked&&room<r*2){c.fillStyle=color;c.fillText(text,x,y+4,Math.max(1,room))}
+  else label(c,x,y+4,text,color)
+ }
+ function tick(id,pt,text){
+  line(c,[pt,[pt[0]+outward[0]*4,pt[1]+outward[1]*4]],ink,1)
+  mark(id,pt,text,outward)
+ }
+ line(c,[cap,zero,timeEdge],'#9ab2dbb0',1)
+ const start=at(initial)
+ if(valuation){
+  // A tick on the S scale is a reference, not another observed spot.
+  line(c,[start,[start[0]+outward[0]*5,start[1]+outward[1]*5]],'#fff',1.2)
+  dot(c,valuation,'#090e1b',3.6);dot(c,valuation,'#e4ecff',2.1)
+ }else{
+  dot(c,start,'#0b1220',5);dot(c,start,'#fff',3.2)
+ }
+ dot(c,end,accent,3)
+ // A rotating grid has no stationary tick locations. Keep the two colored
+ // anchors and read their values in the margins until the orbit pauses.
+ if(orbit){
+  c.textAlign='left'
+  label(c,12,17,symbol+'₀ = '+axisNumber(initial),'#fff')
+  horizonReadout(c,w-12,h-9,T,years)
+  c.restore()
+  return
+ }
+ if(valuation&&movingInput('spot')){
+  c.save();c.textAlign='left'
+  label(c,12,17,symbol+'₀ = '+axisNumber(initial),'#fff')
+  c.restore()
+ }else mark('origin',start,symbol+'₀='+axisNumber(initial),outward,'#fff',10)
+ if(movingT)horizonReadout(c,w-12,h-9,T,years)
+ else mark('horizon',end,horizonLabel(T,years),below,accent,10)
+ tick('upper',cap,tickNumber(hi))
+ if((lo<0&&initial===0)||lo>0)tick('lower',zero,tickNumber(lo))
+ if(initial>0&&lo<=0)tick('zero',at(0),'0')
+ if(valuation&&(movingT||T>.02))mark('nearExpiry',timeEdge,'0.02 years',near)
+ const prior=points.get('letter')
+ if(prior)axisLetter(c,prior.x,prior.y,symbol,w)
+ else {
+  // Follow a point high on the projected value axis. If the surface
+  // rises past that edge, slide the letter just clear of its silhouette.
+  const length=Math.hypot(cap[0]-zero[0],cap[1]-zero[1])
+  const gap=Math.min(26,Math.max(17,length/8))
+  const sx=zero[0]+vx*length*.73+outward[0]*gap
+  const sy=zero[1]+vy*length*.73+outward[1]*gap
+  let best=null
+  for(const shift of [0,-10,10,-20,20,-30,30,-40,40,-50,50,-60,60]){
+   const u=.73*length+shift
+   if(u<0||u>length)continue
+   for(let move=0;move<=Math.min(84,Math.max(h<235?55:0,.4*length));move+=4){
+    const x=sx+vx*shift+Math.sign(outward[0])*move
+    const y=sy+vy*shift
+    if(x<9||x>w-9||y<11||y>h-11)continue
+    if(spots.some(([a,b,r])=>Math.abs(a-x)<r+25&&Math.abs(b-y)<22))continue
+    const score=Math.hypot(x-sx,y-sy)+Math.abs(shift)*.25+(mask?.touches(x,y,10)?150:0)
+    if(!best||score<best.score)best={x,y,score}
+    if(score<150)break
+   }
+  }
+  if(!best||best.score>=150){
+   // On a short, foreshortened edge, move out from the axis itself.
+   for(let gap=26;gap<=66;gap+=4){
+    const x=zero[0]+vx*length*.74+outward[0]*gap
+    const y=zero[1]+vy*length*.74+outward[1]*gap
+    if(x<10||x>w-10||y<10||y>h-10||mask?.touches(x,y,10))continue
+    if(spots.some(([a,b,r])=>Math.abs(a-x)<r+15&&Math.abs(b-y)<18))continue
+    best={x,y};break
+   }
+  }
+  if(best){points.set('letter',best);axisLetter(c,best.x,best.y,symbol,w)}
+  else mark('fallback',cap,symbol,upper,'#ebf2ff',24)
+ }
+ c.restore()
+}
+function timeTick(c,w,h,x,y,T,years=false,axisEnd=w-9){
+ const text=horizonLabel(T,years),half=c.measureText(text).width/2+4
+ c.save()
+ line(c,[[x,y],[x,y+5]],accent,1.3)
+ const baseline=Math.min(h-4,y+18)
+ if(movingInput(years?'years':'T')){
+  dot(c,[x,y],accent,3)
+  horizonReadout(c,axisEnd,baseline,T,years)
+ }else{
+  c.textAlign='center'
+  label(c,Math.min(w-half,Math.max(half,x)),baseline,text,accent)
+ }
+ c.restore()
+}
+function pathAxes(c,W,H,X,Y,R,T,symbol){
+ const x=X(0),y=Y(0),base=Y(-R)
+ c.save()
+ c.font=(W<500?'10':'11')+'px monospace'
+ c.textAlign='right'
+ line(c,[[x,Y(R)],[x,base],[X(1),base]],'#8198bb90',.8)
+ c.fillStyle='#b4c2de'
+ for(const a of [-R,R])c.fillText(tickNumber(a),x-5,Y(a)+4,x-8)
+ label(c,x-5,y+4,symbol+'₀=0','#d9e3f7')
+ axisLetter(c,x-12,Math.max(10,Y(R)-15),symbol,W)
+ dot(c,[x,y],'#fff',2.8)
+ timeTick(c,W,H,X(1),base,T)
+ c.restore()
+}
 let lastLegend=''
 function legend(...items){
- if(!gir&&display.mean)items.push([ref?'#e5e9ff':accent,ref?'Mean 0':'Mean μt'])
- for(const [k,color] of [...bands].reverse())if(!gir&&$('band'+k).checked)items.push([color,'±'+k+' SD'])
+ if(!gir&&!gbm&&display.mean)items.push([ref?'#e5e9ff':accent,ref?'Mean 0':'Mean μt'])
+ for(const [k,color] of [...bands].reverse())if(!gir&&!gbm&&$('band'+k).checked)items.push([color,'±'+k+' SD'])
  const key=items.join();if(lastLegend===key)return;lastLegend=key;$('key').innerHTML=items.map(([color,name])=>'<span><i style="--c:'+color+'"></i>'+name+'</span>').join('')}
 let currentStats
 function stats(...items){
- const signature=items.map(row=>row[0]).join();if(currentStats===signature){
+ const signature=items.map(row=>row[0]+row[2]).join();if(currentStats===signature){
   const nodes=$('stats').querySelectorAll('b')
   items.forEach((item,i)=>{if(nodes[i].textContent!==item[1])nodes[i].textContent=item[1]})
   return
  }
  currentStats=signature;$('stats').innerHTML=items.map(([name,val,color])=>'<div><span class=muted>'+name+'</span><b style="color:'+(color||'white')+'">'+val+'</b></div>').join('')}
 function put(el,str){if(el.textContent!==str)el.textContent=str}
+// A title describes the quantity on the plot. Sweep values belong in the toolbar.
+function plotHeading(){
+ if(gbm){
+  if(mode<2)return !mode&&gbLayer===1?'Stock paths':'Density'
+  if(mode===2)return 'Wealth distribution'
+  if(mode===3)return 'European call payoff'
+  return gbGreek===2?'Vega per volatility point':gbGreek===3?'Theta per day':gbMetrics[gbGreek]
+ }
+ if(gir){
+  if(mode===0)return {equal:'Original paths under ℙ',terminal:'Terminal weights Z(T)',dynamic:'Dynamic weights Z(t)'}[$('weight').value]
+  if(mode===1)return {both:'Density under ℙ and ℚ',p:'Density under ℙ',q:'Density under ℚ',ratio:'ln(1 + Z)',diff:'Density difference · ℚ − ℙ'}[$('surface').value]
+  return $('route').value==='split'?'Paths and terminal density':'Terminal density'
+ }
+ if(ref)return mode?'Single path reflection':'Barrier crossings'
+ return ['Paths and density','Paths and terminal density','Density'][mode]
+}
 function draw(){
  if(pending){cancelAnimationFrame(pending);pending=0}
  let {T,mu,s,x}=v,sd=s*Math.sqrt(T),m=mu*T
+ if($('composer').open)updateTrackValues()
  for(let k in v)if($('o'+k))put($('o'+k),fmt(v[k]))
 
- if(!ref)put($('playTitle'),flight?'Custom sweep':$('pick').value==='motion'?'Combined sweep':$('pick').value==='count'?'Convergence sweep':'Uniform sweep')
+ if(!ref)put($('playTitle'),flight?'Custom sweep':$('pick').value==='count'?'Convergence sweep':'Uniform sweep')
+ put($('plotTitle'),plotHeading())
+ put($('gbRunTime'),gbTimeRunning()?'Ⅱ Pause T':'▶ Play T')
+ if(gbm)return gbDraw(...context('plot'))
  if(gir)return drawG(...context("plot"))
  let shown=Math.min(N,limit)
  put($('sample'),(ref&&mode&&lockedPath?'One fixed path':ref&&mode?'Single path search within '+Math.min(N,1000)+' paths':!ref&&mode===2?'Analytical surface':shown+' paths drawn')+' · All '+N.toLocaleString('en-US')+' used for statistics')
- put($('live'),flight?flightLabel():counting||!ref&&$('pick').value==='count'?'N = '+N.toLocaleString('en-US'):ref?'x = '+fmt(x):spec[$('pick').value][0].split(' ').pop()+' = '+fmt(v[$('pick').value]))
+ put($('live'),flight?flightLabel():counting||!ref&&$('pick').value==='count'?'N = '+N.toLocaleString('en-US'):ref||$('pick').value==='T'?'':spec[$('pick').value][0].split(' ').pop()+' = '+fmt(v[$('pick').value]))
  let [c,w,h]=context('plot')
  if(ref)return reflect(c,w,h)
  let k=$('pick').value,sp=spec[k]
  put($('step'),flight?'Custom ranges active':k==='count'?(mode===2?'N changes the sample. The exact density stays fixed.':countHint):sp[1]+' to '+sp[2]+' · Fixed axes and random draws.')
- const mean=m+sd*zMean
- stats(['Mean · simulated',fmt(mean),seriesB],['Mean · theory',fmt(m)],['Std. dev. · simulated',fmt(sd*Math.sqrt(zVar)),seriesA],['Std. dev. · theory',fmt(sd)])
+ const summary=gbProgress?progressSummary(T):null
+ const mean=m+sd*(summary?.mean??zMean)
+ stats(['Mean · simulated',fmt(mean),seriesB],['Mean · theory',fmt(m)],['Std. dev. · simulated',fmt(sd*Math.sqrt(summary?.variance??zVar)),seriesA],['Std. dev. · theory',fmt(sd)])
  put($('hint'),mode===1?'Terminal distribution':'Drag to rotate in 3D')
  if(mode===1)return flat(c,w,h)
  legend(...(mode?[]:[[seriesA,'Simulated paths']]),[seriesB,'Gaussian density'])
  const {maxT,R,minSD,lo,hi,top,bottom,a,b,cp,sp:sn,zscale}=frame()
- const padX=Math.max(18,w*.035),padY=Math.max(14,h*.04)
+ const padX=Math.max(46,w*.045),padY=Math.min(h*.115,Math.max(38,h*.05))
  const dx=(w-2*padX)*zoom/(hi-lo),dy=(h-2*padY-20)*zoom/(bottom-top)
  const cx=w*(.5+panX)-(lo+hi)*dx/2,cy=h*(.5+panY)-10-(top+bottom)*dy/2
  const fraction=T/maxT
  function project(t,y,z=0){
-  const X=(t-.5)*1.36,Y=y/R*.76
+  const X=(t-.5)*1.36,Y=-y/R*.76
   return [cx+dx*(a*X-b*Y),cy+dy*(sn*(b*X+a*Y)-cp*z)]
  }
  function P(t,y,z=0){return project(t*fraction,y,z)}
@@ -219,30 +493,51 @@ function draw(){
  strokePaths(c,shown,x0,y0,x1-x0,y1-y0,xb-x0,yb-y0,true)
  c.globalAlpha=1;c.globalCompositeOperation='source-over'
  }
+ const mask=curveMask(w,h)
  function point(t,q){return P(t,m*t+sd*Math.sqrt(t)*q,zscale*pdf(q)/(sd*Math.sqrt(t)))}
- for(let j=0;j<=64;j++){
- let t=1/32+31/32*j/64,pts=[]
+ // In progression, a slice belongs to an absolute date. The leading
+ // slice follows T smoothly until the next fixed observation is revealed.
+ const slices=gbProgress?Math.ceil(T*24-1e-10):65
+ for(let j=0;j<slices;j++){
+ let t=gbProgress?(j+1===slices?1:(j+1)/(24*T)):1/32+31/32*j/64,pts=[]
  for(let l=-80;l<=80;l++)pts.push(point(t,l/20))
- const color=surfacePalette[j]
+ mask.add(pts)
+ const color=surfacePalette[gbProgress?Math.round(64*t*fraction):j]
  line(c,pts,color+(j%4?'69':'f0'),j%4?.8:1.45,color+(mode?'13':'0a'))
  }
- for(let l=-12;l<=12;l++){let pts=[];for(let j=0;j<=110;j++)pts.push(point(1/32+31/32*j/110,l/4));line(c,pts,l?seriesB+'40':'#f6eaffbb',.8)}
+ for(let l=-12;l<=12;l++){
+  let pts=[]
+  if(gbProgress){
+   for(let j=2;j<T*48;j++)pts.push(point(j/(48*T),l/4))
+   pts.push(point(1,l/4))
+  }else for(let j=0;j<=110;j++)pts.push(point(1/32+31/32*j/110,l/4))
+  line(c,pts,l?seriesB+'40':'#f6eaffbb',.8)
+ }
  let pts=[];for(let j=-80;j<=80;j++)pts.push(point(1,j/20))
  c.shadowColor=seriesB;c.shadowBlur=timer?0:10;line(c,pts,seriesB,2);c.shadowBlur=0
- overlays(c,P,m,sd);dot(c,P(0,0),accent,3)
- for(let j of [0,1]){let [x,y]=P(j,0);label(c,Math.max(3,Math.min(w-70,x-12)),y+24,j?'T = '+fmt(T):'t = 0')}
+ overlays(c,P,m,sd)
+ floorLabels(c,w,h,{at:y=>P(0,y),lo:-R,hi:R,symbol:'X',T,end:P(1,-R),mask})
 }
 let layer=null,sweepCache=null
 function flat(c,w,h){
- const axes=ref?null:frame(),ratio=ref?(flight?v.T/customRange('T')[1]:1):v.T/axes.maxT
- const {T,mu,s,x}=v,sd=Math.sqrt(T)*(ref?1:s),m=ref?0:mu*T,R=ref?(flight?Math.max(3.6*Math.sqrt(customRange('T')[1]),2.5+.45*Math.sqrt(customRange('T')[1])):Math.max(3.6*sd,2.5+0.45*sd)):axes.R,X=t=>39+(w*(ref?.86:.69)-39)*t*ratio,Y=y=>h/2-y*(h-52)/(2*R)
- for(let j=-2;j<=2;j++){let y=j*R/3;line(c,[[39,Y(y)],[w-16,Y(y)]],j?'#232c42':'#44516d');label(c,0,Y(y)+4,fmt(y))}
- for(let j=0;j<=4;j++){line(c,[[X(j/4/ratio),18],[X(j/4/ratio),h-25]],'#202940');label(c,X(j/4/ratio)-12,h-5,fmt(T*j/4/ratio))}
+ const axes=ref?null:frame(),fit=flight?.fit
+ const {T,mu,s,x}=v,sd=Math.sqrt(T)*(ref?1:s),m=ref?0:mu*T
+ const horizon=ref?(fit?.horizon??(flight?customRange('T')[1]:gbProgress?spec.T[2]:T)):axes.maxT
+ const ratio=T/horizon,root=Math.sqrt(horizon)
+ const R=ref?(fit?.R??Math.max(3.6*root,2.5+.45*root)):axes.R
+ const X=t=>39+((ref?Math.min(w*.86,w-70):w*.69)-39)*t*ratio,Y=y=>h/2-y*(h-52)/(2*R)
+ for(let j=-2;j<=2;j++){let y=j*R/3;line(c,[[39,Y(y)],[w-16,Y(y)]],j?'#232c42':'#44516d')}
+ for(let j=0;j<=4;j++){line(c,[[X(j/4/ratio),18],[X(j/4/ratio),h-25]],'#202940')}
+ pathAxes(c,w,h,X,Y,R,T,ref?'B':'X')
  if(!ref){
  legend([seriesA,'Paths'],[seriesB,'Endpoint histogram'],['#faf4ff','Normal density'])
  let bins=new Array(60).fill(0)
  if(extra)bins=Array.from(extra.hist)
- for(let z of extra?ends.slice(0,prefixSize):ends){let i=Math.floor((z+4)*7.5);if(i>=0&&i<60)bins[i]++}
+ const draws=gbProgress?gbHistory(T).z:ends
+ for(let l=0;l<Math.min(draws.length,prefixSize);l++){
+  const i=Math.floor((draws[l]+4)*7.5)
+  if(i>=0&&i<60)bins[i]++
+ }
  const histScale=w*.265*axes.minSD/sd/Math.max(pdf(0),Math.max(...bins)*7.5/N)
  for(let j=0;j<60;j++){c.fillStyle=seriesB+'63';c.fillRect(X(1),Y(m+sd*((j+1)/7.5-4)),histScale*bins[j]*7.5/N,Y(0)-Y(sd/7.5))}
  let curve=[];for(let j=-100;j<=100;j++)curve.push([X(1)+histScale*pdf(j/25),Y(m+sd*j/25)])
@@ -252,11 +547,17 @@ function flat(c,w,h){
  return
  }
  const side=x<0?-1:1
- legend(...(x===0?[]:[[grey,'No hit']]),[seriesB,x<0?'Finish below':'Finish above'],[seriesA,x<0?'Hit, finish above':'Hit, finish below'],[accent,'First hit'])
- c.setLineDash([5,4]);line(c,[[36,Y(x)],[w-4,Y(x)]],accent,1.4);c.setLineDash([]);label(c,40,Y(x)-8,'x = '+fmt(x),accent)
+ legend(...(x===0&&!movingInput('x')?[]:[[grey,'No hit']]),[seriesB,x<0?'Finish below':'Finish above'],[seriesA,x<0?'Hit, finish above':'Hit, finish below'],[accent,'First hit'])
+ c.save()
+ const barrier='x = '+axisNumber(x),right=w-7,changing=movingInput('x')||movingInput('T')
+ c.font=(w<500?'10':'11')+'px monospace'
+ c.setLineDash([5,4]);line(c,[[39,Y(x)],[changing?right:right-c.measureText(barrier).width-6,Y(x)]],accent,1.4);c.setLineDash([])
+ c.textAlign=changing?'left':'right';label(c,changing?right-c.measureText('x = −0.000').width:right,changing?14:Y(x)+4,barrier,accent)
+ c.restore()
+ if(gbProgress)return paintReflectionHistory(c,w,h,X,Y,R,horizon)
  // During the sweep, reuse path geometry and update only its classification and first hit.
  if(theta===0){
-  const key=[w,h,ratio,T,seed,N,limit].join('|')
+  const key=[w,h,ratio,R,T,seed,N,limit].join('|')
   if(sweepCache?.key!==key)sweepCache={key,shapes:new Map()}
   let found=false,count=0
   const dots=[]
@@ -294,7 +595,7 @@ function flat(c,w,h){
   return
  }
  // Bake stationary paths once. Only the returning suffixes move.
- const key=[w,h,c.canvas.width,c.canvas.height,ratio,T,x,seed,N,limit,mode].join('|')
+ const key=[w,h,c.canvas.width,c.canvas.height,ratio,R,T,x,seed,N,limit,mode].join('|')
  if(layer?.key!==key){
   const image=document.createElement('canvas')
   image.width=c.canvas.width;image.height=c.canvas.height
@@ -344,19 +645,23 @@ function flat(c,w,h){
 function reflect(c,w,h){
  let {T,x}=v,z=Math.abs(x)/Math.sqrt(T),q=x===0?.5:Q(z),hit=0,above=0
  if(extra)[hit,above]=extraTails(z,x<0)
- for(let i=0;i<maxima.length;i++){hit+=(x<0?-minima[i]:maxima[i])>=z;above+=(x<0?-ends[i]:ends[i])>=z}
+ if(gbProgress){
+  const history=reflectionHistory(T,x)
+  hit=history.hit===null?null:hit+history.hit;above+=history.above
+ }else for(let i=0;i<maxima.length;i++){hit+=(x<0?-minima[i]:maxima[i])>=z;above+=(x<0?-ends[i]:ends[i])>=z}
  $('angle').value=theta;$('deg').textContent=Math.round(theta)+'°'
- stats(['Hit · simulated',pct(hit/N),accent],[x<0?'Finish below':'Finish above',pct(above/N),seriesB],[x<0?'Hit, finish above':'Hit, finish below',pct((hit-above)/N),seriesA],['Hit · exact',pct(2*q)])
+ stats(['Hit · simulated',hit===null?'Sampling…':pct(hit/N),accent],[x<0?'Finish below':'Finish above',pct(above/N),seriesB],[x<0?'Hit, finish above':'Hit, finish below',hit===null?'Sampling…':pct((hit-above)/N),seriesA],['Hit · exact',pct(2*q)])
  flat(c,w,h)
  if(!display.stats)return
- let [d,W,H]=context('tail'),R=Math.max(3.4,2.5/Math.sqrt(T)+.5),X=b=>W*(.5+.47*b/R),Y=b=>H-30-260*pdf(b),curve=[]
+ let [d,W,H]=context('tail'),R=flight?.fit?.tail??Math.max(3.4,2.5/Math.sqrt(gbProgress?spec.T[1]:T)+.5),X=b=>W*(.5+.47*b/R),Y=b=>H-30-260*pdf(b),curve=[]
  for(let i=-150;i<=150;i++){let b=i*R/150;curve.push([X(b),Y(b)])}
  line(d,curve,'#ccd8fa',1.6)
  for(let k of [-1,1]){
  let tint=k===(x<0?-1:1)?seriesB:seriesA,pts=[[X(k*z),H-30]]
  for(let j=0;j<=80;j++){let b=k*(z+j*(R-z)/80);pts.push([X(b),Y(b)])}
  line(d,pts,tint,1.5,tint+'88')
- if(z===0){if(k===1)label(d,X(0)-4,H-10,'0')}
+ if(movingInput('x')||movingInput('T'))label(d,X(k*R*.52)-15,H-10,k<0?'−|x|':'+|x|',tint)
+ else if(z===0){if(k===1)label(d,X(0)-4,H-10,'0')}
  else label(d,Math.max(0,Math.min(W-31,X(k*z)+(k<0?-30:1))),H-10,k<0?'−|x|':'+|x|',tint)
  label(d,k<0?3:W-55,17,pct(q),tint)
  }
@@ -364,10 +669,10 @@ function reflect(c,w,h){
 }
 $('countPlay').onclick=sweepCount
 $('play').onclick=()=>{
+ if(gbm)gbFrozen=null
  if(flight)stop()
  if($('pick').value==='count')return sweepCount()
- if(timer){stop();draw();return}
- if(gir&&$('pick').value==='motion')return playMotion()
+ if(timer){const wasTime=gbTimeRunning();stop();pausedTime=wasTime;draw();return}
  const k=$('pick').value,[,min,max]=spec[k]
  if(v[k]>=max)dir=-1
  if(v[k]<=min)dir=1
@@ -375,7 +680,7 @@ $('play').onclick=()=>{
  let last=performance.now()
  $('play').textContent='Ⅱ　Pause'
  function tick(now){
-  if(run!==generation||ref)return
+  if(run!==generation)return
   const dt=Math.max(0,Math.min(now-last,80));last=now
   let value=v[k]+dir*(max-min)*dt*Number($('speed').value)/8500
   if(value>max){value=2*max-value;dir=-1}
@@ -385,7 +690,7 @@ $('play').onclick=()=>{
  }
  timer=requestAnimationFrame(tick)
 }
-$('pick').onchange=()=>{stop();if(gir)syncGView();draw()}
+$('pick').onchange=()=>{gbFrozen=null;stop();if(gir)syncGView();draw()}
 $('sweepX').onclick=()=>{
  if(barrierAnim!==null){stop();draw();return}
  stop();theta=0
@@ -429,6 +734,7 @@ $('turn').onclick=()=>{
   elapsed+=Math.max(0,Math.min(80,t-last))*speed();last=t
   const u=Math.min(1,elapsed/2600)
   theta=from+(to-from)*(.5-.5*Math.cos(u*Math.PI))
+  if(u===1)anim=null
   draw()
   if(u<1)anim=requestAnimationFrame(tick)
   else $('turn').textContent=to?'↶　Undo reflection':'▶　Reflect paths'
@@ -462,23 +768,46 @@ $('limit').onchange=()=>{
  limit=+input.value;draw()
 }
 $('limit').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
-$('reset').onclick=()=>{sweepPlans.clear();$('quickSpeed').value=$('speed').value='1';lastModes=[0,0];$('pick').value=selectedSweep='T';limit=150;$('limit').value=limit;N=10000;$('count').value=N;Object.assign(v,defaults);setSample(10000,637);resetCamera();if(gir){gLast=0;$('pick').value='tilt';$('weight').value='dynamic';$('selection').value='hybrid';$('criterion').value='weight';$('mix').value=30;$('cutoff').value=90;$('surface').value='both';$('route').value='separate'}setup(gir?2:ref)}
+$('reset').onclick=()=>{if(gbm)return gbReset();sweepPlans.clear();sweepChoices.clear();draftPlans.clear();$('quickSpeed').value=$('speed').value='1';lastModes=[0,0];$('pick').value=selectedSweep='T';limit=150;$('limit').value=limit;N=10000;$('count').value=N;Object.assign(v,defaults);setSample(10000,637);resetCamera();if(gir){gLast=0;$('pick').value='tilt';$('weight').value='dynamic';$('selection').value='hybrid';$('criterion').value='weight';$('mix').value=30;$('cutoff').value=90;$('surface').value='both';$('route').value='separate'}setup(gbm?3:gir?2:ref)}
 
 // Cache the camera envelope by frozen inputs only. The swept value never enters this key.
 let cached,zoom=1,panX=0,panY=0,panning=false
 function frame(){
  const k=$('pick').value
- const range=id=>flight?customRange(id):id===k?spec[id].slice(1,3):[v[id],v[id]]
- const [t0,maxT]=range('T'),[s0,s1]=range('s'),[mu0,mu1]=range('mu')
- const key=[k,t0,maxT,s0,s1,mu0,mu1,yaw,pitch].join(',')
- if(cached?.key===key)return cached
- const minSD=s0*Math.sqrt(t0),maxSD=s1*Math.sqrt(maxT)
- const R=Math.max(Math.abs(mu0),Math.abs(mu1))*maxT+4*maxSD
+ const range=id=>flight?customRange(id):id===k||gbProgress&&id==='T'?spec[id].slice(1,3):[v[id],v[id]]
+ const [t0,t1]=range('T'),[s0,s1]=range('s'),[mu0,mu1]=range('mu')
+ const fit=flight?.fit,maxT=fit?.horizon??t1
+ const minSD=fit?.minSD??s0*Math.sqrt(t0),maxSD=s1*Math.sqrt(maxT)
+ const drift=Math.max(Math.abs(mu0),Math.abs(mu1))
+ const R=fit?.R??drift*maxT+4*maxSD
  const a=Math.cos(yaw),b=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch)
- const zscale=.40*minSD
+ const minSlice=gbProgress?s0/Math.sqrt(24):minSD/Math.sqrt(32)
+ const zscale=gbProgress?.39*s0:.40*minSD
+ if(fit){
+  // The full orbit shares one projected frame. Only the rotation is live.
+  const orbit=flight.rows.yaw
+  const key=[orbit?flight.orbitOffset||0:yaw,pitch].join(',')
+  if(fit.genesis?.key!==key){
+   const hi=sweepFootprint(.68,.76),depth=Math.abs(sp)*sweepFootprint(.76,.68)
+   let peak=depth
+   // The tallest density slices occur near time zero. Bound their footprint
+   // in time bands instead of reserving their full height at every corner.
+   for(let j=0;j<64;j++){
+    const start=maxT*j/64,end=maxT*(j+1)/64
+    const x=1.36*Math.max(Math.abs(j/64-.5),Math.abs((j+1)/64-.5))
+    const y=.76*Math.min(1,(drift*end+4*s1*Math.sqrt(end))/R)
+    const sigma=Math.max(minSlice,s0*Math.sqrt(start))
+    peak=Math.max(peak,Math.abs(sp)*sweepFootprint(y,x)+Math.abs(cp)*zscale*pdf(0)/sigma)
+   }
+   fit.genesis={key,lo:-hi,hi,top:cp>=0?-peak:-depth,bottom:cp>=0?depth:peak}
+  }
+  return {...fit.genesis,maxT,minSD,R,a,b,sp,cp,zscale}
+ }
+ const key=[gbProgress,k,t0,maxT,s0,s1,mu0,mu1,yaw,pitch].join(',')
+ if(cached?.key===key)return cached
  let lo=Infinity,hi=-Infinity,top=Infinity,bottom=-Infinity
  function include(t,y,z){
-  const X=(t-.5)*1.36,Y=y/R*.76,u=a*X-b*Y,d=sp*(b*X+a*Y)-cp*z
+  const X=(t-.5)*1.36,Y=-y/R*.76,u=a*X-b*Y,d=sp*(b*X+a*Y)-cp*z
   lo=Math.min(lo,u);hi=Math.max(hi,u);top=Math.min(top,d);bottom=Math.max(bottom,d)
  }
  for(let j=0;j<=256;j++){
@@ -486,14 +815,15 @@ function frame(){
   for(const mu of [mu0,mu1]){
    const m=mu*t*maxT
    include(t,m-wide,0);include(t,m+wide,0)
-   const sigma=Math.max(minSD/Math.sqrt(32),s0*Math.sqrt(t*maxT))
+   const sigma=Math.max(minSlice,s0*Math.sqrt(t*maxT))
    include(t,m,zscale*pdf(0)/sigma)
   }
  }
- include(1,0,0)
+ for(const t of [0,1])for(const y of [-R,R])include(t,y,0)
  return cached={key,maxT,minSD,R,lo,hi,top,bottom,a,b,sp,cp,zscale}
 }
 function strokePaths(c,count,x0,y0,tx,ty,bx,by,glow){
+ if(gbProgress)return revealGenesis(c,count,x0,y0,tx,ty,bx,by,glow)
  const stride=timer&&count>450?4:timer&&count>200?2:1
  for(let i=0;i<count;i++){
   const p=paths[i].p
@@ -505,8 +835,8 @@ function strokePaths(c,count,x0,y0,tx,ty,bx,by,glow){
  }
 }
 const canvas=$('plot'),scene=canvas.closest('section'),pointers=new Map()
-function resetCamera(){yaw=pitch=.48;zoom=1;panX=panY=0;panning=false;$('pan').className='';canvas.style.cursor='grab'}
-$('home').onclick=()=>{resetCamera();draw()}
+function resetCamera(){if(flight)flight.orbitOffset=0;yaw=pitch=.48;zoom=1;panX=panY=0;panning=false;$('pan').className='';canvas.style.cursor='grab'}
+$('home').onclick=()=>{if(gbm)gbCamera();else resetCamera();draw()}
 $('pan').onclick=()=>{panning=!panning;$('pan').className=panning?'on':'';canvas.style.cursor=panning?'move':'grab'}
 function scaleBy(f,x=0,y=0){
  const next=Math.min(12,Math.max(.15,zoom*f))
@@ -514,13 +844,28 @@ function scaleBy(f,x=0,y=0){
 }
 $('plus').onclick=()=>scaleBy(1.25)
 $('minus').onclick=()=>scaleBy(.8)
+function moveCamera(dx,dy,pan){
+ if(pan){
+  panX+=dx/canvas.clientWidth;panY+=dy/canvas.clientHeight
+ }else{
+  // GBM uses the opposite yaw convention. Follow the near face even upside down.
+  const turn=dx*.008*(gbm?1:-1)*(Math.cos(pitch)<0?-1:1)
+  yaw+=turn;pitch+=dy*.008
+  if(flight?.rows.yaw)flight.orbitOffset=(flight.orbitOffset||0)+turn
+ }
+ if(!timer||gbm)queueDraw()
+}
 canvas.addEventListener('wheel',e=>{
- if(gir?mode!==1:ref||mode===1)return
+ if(gbm?!gb3d():gir?mode!==1:ref||mode===1)return
  e.preventDefault()
+ if(!e.ctrlKey&&e.deltaX&&(panning||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))){
+  const unit=e.deltaMode===1?16:e.deltaMode===2?canvas.clientWidth:1
+  return moveCamera(-e.deltaX*unit,0,panning||e.shiftKey)
+ }
  scaleBy(Math.exp(-e.deltaY*(e.ctrlKey?.009:.0015)),e.offsetX/canvas.clientWidth-.5,e.offsetY/canvas.clientHeight-.5)
 },{passive:false})
 canvas.onpointerdown=e=>{
- if(gir?mode!==1:ref||mode===1)return
+ if(gbm?!gb3d():gir?mode!==1:ref||mode===1)return
  canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])
 }
 canvas.onpointermove=e=>{
@@ -532,9 +877,7 @@ canvas.onpointermove=e=>{
   panX+=dx/2/canvas.clientWidth;panY+=dy/2/canvas.clientHeight
   return scaleBy(Math.hypot(e.clientX-x,e.clientY-y)/Math.max(1,Math.hypot(old[0]-x,old[1]-y)))
  }
- if(panning||e.shiftKey||e.buttons===4){panX+=dx/canvas.clientWidth;panY+=dy/canvas.clientHeight}
- else{yaw+=dx*.008;pitch+=dy*.008}
- if(!timer)queueDraw()
+ moveCamera(dx,dy,panning||e.shiftKey||e.buttons===4)
 }
 canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
 function fold(on){
@@ -543,14 +886,29 @@ function fold(on){
  $('action').hidden=$('quickSpeed').hidden=!on
  syncAction()
 }
-function activeAction(){return flight||($('composer').open&&!timer&&!anim&&!barrierAnim)?'customPlay':ref?(counting?'countPlay':'turn'):'play'}
+function activeAction(){
+ if(gbTimeRunning()||pausedTime)return 'gbRunTime'
+ if(flight||($('composer').open&&!timer&&!anim&&!barrierAnim))return 'customPlay'
+ return ref?(counting?'countPlay':'turn'):'play'
+}
 function syncAction(){$('quickX').hidden=!ref||!scene.classList.contains('fold');$('quickX').textContent=$('sweepX').textContent;$('action').textContent=$(activeAction()).textContent}
+const shortScreen=matchMedia('(max-height:740px) and (max-width:1024px)')
+function placeReadouts(){
+ const full=scene.classList.contains('big'),side=scene.querySelector('aside')
+ if(full&&shortScreen.matches)side.append($('layers'),$('stats'))
+ else{
+  $('key').after($('layers'))
+  if(full)$('layers').before($('stats'))
+  else scene.after($('stats'))
+ }
+}
+shortScreen.addEventListener('change',placeReadouts)
 function expand(on){
  scene.classList.toggle('big',on)
- if(on)$('layers').before($('stats'))
- else scene.after($('stats'))
+ placeReadouts()
  $('full').setAttribute('aria-expanded',String(on))
- $('full').textContent=on?'Exit full screen':'⛶ Full screen'
+ $('fullName').textContent=on?'Exit full screen':'⛶ Full screen'
+ $('full').title=$('fullName').textContent
  $('toggle').hidden=$('chap').hidden=!on
  if(!on)fold(false)
  queueDraw()
@@ -575,9 +933,14 @@ document.addEventListener('keydown',e=>{
 })
 $('action').onclick=()=>$(activeAction()).onclick()
 $('quickX').onclick=()=>$('sweepX').click()
-for(const id of ['play','turn','sweepX','countPlay','customPlay'])new MutationObserver(syncAction).observe($(id),{childList:true})
-$('gen').title='Genesis (1)';$('refl').title='Reflection (2)'
+for(const id of ['play','turn','sweepX','countPlay','customPlay','gbRunTime'])new MutationObserver(syncAction).observe($(id),{childList:true})
 $('showMean').checked=true;syncDisplay();defaults.tilt=v.tilt=1;spec.tilt=['Measure tilt θ',-3,3,.01]
-$('mix').oninput=$('cutoff').oninput=()=>{if(flight||$('pick').value==='motion')stop();syncMix();queueDraw()}
-for(const id of ['surface','weight','route','selection','criterion'])$(id).onchange=()=>{if(gir){if(flight)stop();syncGView();renderComposer();queueDraw()}}
-initComposer();initThemes();loadPrefix(N,seed);setup(false);new ResizeObserver(queueDraw).observe(canvas)
+$('mix').oninput=$('cutoff').oninput=()=>{if(flight)stop();syncMix();queueDraw()}
+for(const id of ['surface','weight','route','selection','criterion'])$(id).onchange=()=>{if(gir){if(flight)stop();syncGView();gbTimeControls();if(sweepChoices.has(viewKey()))markDraft();renderComposer();queueDraw()}}
+gbInit();initComposer();initThemes();loadPrefix(N,seed);setup(({'#gbm':3,'#reflection':true,'#girsanov':2})[location.hash]??false);new ResizeObserver(queueDraw).observe(canvas)
+// A shared preview opens the chosen studio sweep at its first frame.
+if(gbm&&gbQuery.get('sweep')==='first-year'&&mode===3){
+ $('composer').open=true
+ $('sweepChoice').value='alternate'
+ chooseSweep()
+}

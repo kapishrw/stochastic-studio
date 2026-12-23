@@ -10,32 +10,24 @@ section.fold aside{display:none}
 .tools{gap:8px;padding:12px}.tools button{padding:8px 10px}.tools .group{flex-wrap:wrap}
 #hint{display:none}#guide{font-size:11px;text-align:center;color:#a5b0c7;padding:4px 12px}
 #live{min-width:70px}#plot{user-select:none}
-#chap{display:flex;margin-bottom:20px;gap:6px}#chap button{flex:1;font-size:12px;padding:8px}#chap .on,#pan.on{background:#302449;border-color:#8972be}
+#pan.on{background:#302449;border-color:#8972be}
 #speed{width:auto;font-size:12px;padding:5px;margin:0}
 @media(max-width:720px){section.big{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}section.big aside{max-height:38dvh}section.big .tools{padding:6px;gap:4px}section.big .legend{padding:6px}section.big #guide{display:none}}
 
 button,select{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:active{background:#534580;color:white}
 button:focus-visible{outline:2px solid #88e8ff;outline-offset:2px}
-.tools,nav,#chap{position:relative;z-index:3;isolation:isolate}
+.tools,nav{position:relative;z-index:3;isolation:isolate}
 .tools{display:grid;grid-template-columns:1fr auto;gap:8px;background:#0b0e19}
 #primaryBar,#viewBar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
 #primaryBar{justify-content:space-between}
 #viewBar{min-height:36px}
 #live{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
 #full{min-width:112px;color:#eeeaff;border-color:#595175}
-#modes button,#full,#toggle,#chap button,nav button{min-height:38px}
-#modes .on,#chap .on,nav .on{color:#f6efff;background:#403468;border-color:#9d83e4;box-shadow:inset 0 -2px #bfabff}
+#modes button,#full,#toggle,nav button{min-height:38px}
+#modes .on,nav .on{color:#f6efff;background:#403468;border-color:#9d83e4;box-shadow:inset 0 -2px #bfabff}
 section.big .tools{order:5;border-top:1px solid #30354b;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 section.big #primaryBar{order:2}
-section.big #chap{position:relative;margin:0;padding:0;flex:none;gap:4px}
-section.big #chap button{min-width:88px;min-height:42px;font-weight:600}
-section.big #chap button.on{color:#101226;background:#a9e2ff;border-color:#a9e2ff;box-shadow:none}
-section.big #primaryBar{container-type:inline-size;display:grid;grid-template-columns:auto 1fr auto}
-section.big #modes{justify-self:center}
-section.big #full{justify-self:end}
-@container (max-width:590px){section.big #primaryBar #modes{grid-row:1;grid-column:1/-1}section.big #primaryBar #chap{grid-row:2;grid-column:1/3}section.big #primaryBar #full{grid-row:2;grid-column:3;min-width:0}}
-@container (max-width:325px){section.big #chap button{min-width:0;font-size:11px}}
 
 section.big aside{padding-top:32px;scrollbar-gutter:stable}
 section.big #plot{position:relative;z-index:0}
@@ -43,7 +35,7 @@ section.big #full{background:#262039}
 #guide{min-height:22px}
 #camera[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
 #guide[hidden]{display:block!important;visibility:hidden}
-@media(max-width:720px){section.big aside{padding-top:2px}section.big #guide{display:none!important}#camera[hidden]{display:none!important}.tools button{padding:7px}#full{min-width:0}#primaryBar,#viewBar{gap:4px}section.big .tools{padding:6px}section.big #chap{padding:0}}
+@media(max-width:720px){section.big aside{padding-top:2px}section.big #guide{display:none!important}#camera[hidden]{display:none!important}.tools button{padding:7px}#full{min-width:0}#primaryBar,#viewBar{gap:4px}section.big .tools{padding:6px}}
 
 #layers{display:flex;gap:8px 14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 12px;background:#0b0e19;border-top:1px solid var(--line)}
 #layers label{margin:0;font-size:12px;gap:6px;cursor:pointer}
@@ -61,7 +53,7 @@ section.big .stats>div{padding-left:6px}
 @media(max-width:650px){section.big #stats{grid-template-columns:1fr 1fr}#layers{gap:6px 10px}#layers small{display:none}}
 #sweepX{width:100%;margin:10px 0 5px;border-color:#96783d;color:#ffda98;background:#282131}
 #quickSpeed{width:auto;padding:6px;margin:0;font-size:12px}
-section.fold #camera[hidden]{display:none!important}
+section.big #camera[hidden]{display:none!important}
 #quickX{color:#ffda98}
 
 #lesson{border:1px solid #272e43;border-radius:12px;margin:15px 0 0;padding:0;background:#0c101c}
@@ -74,14 +66,42 @@ section.fold #camera[hidden]{display:none!important}
 .reading h3{font-size:15px;margin:18px 0 5px;color:#bfcfff}
 .reading .math,.eq{font:clamp(17px,1.65vw,22px)/1.75 Georgia;color:#ded6ff;overflow-wrap:anywhere;border-left:2px solid #9277ff;padding-left:15px;margin:12px 0}
 .reading strong{font:600 14px system-ui;letter-spacing:normal;color:#ecf2ff}
+.thetaGuide{font-size:1rem;--gamma-ink:#8de6ff;--rate-ink:#c9b3ff}
+.reading .thetaGuide :is(h3,strong){font-size:inherit}
+.reading .thetaGuide .curvature{color:var(--gamma-ink)}
+.reading .thetaGuide .financing{color:var(--rate-ink)}
+.thetaGuide :is(.eq span,.limit){white-space:nowrap}
+.thetaGuide .limit{font:1.12em Georgia;color:#ede8ff}
+.thetaGuide sup{font-size:.72em;line-height:0}
+.thetaGuide table{width:100%;border-collapse:collapse;text-align:center;margin:14px 0;line-height:1.4;color:#c5cde1}
+.thetaGuide caption{text-align:left;color:#d6def4;font-weight:550;margin-bottom:8px}
+.thetaGuide :is(th,td){padding:10px 8px;border-bottom:1px solid #293149}
+.thetaGuide th{font-weight:550}
+.thetaGuide th:first-child{text-align:left}
+.thetaGuide thead{background:#151c30;color:#dbe3fc}
+.thetaGuide tbody tr:last-child{font-weight:600;color:#f0f4ff;background:#101728}
+@media(max-width:650px){
+ .reading:has(.thetaGuide){padding-inline:12px}
+ .thetaGuide table{font-size:.875rem}
+ .thetaGuide :is(th,td){padding:9px 3px}
+ .thetaGuide .eq{padding-left:8px}
+}
+.reading:has(.barrierGuide){font-size:16px}
+.reading:has(.barrierGuide) :is(h3,strong){font-size:1em}
+.barrierCases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));column-gap:32px}
+.barrierCases>div{display:flex;flex-direction:column}
+.barrierCases .eq{margin-top:auto}
+.barrierGuide span{display:inline-block;max-width:100%}
+.barrierCases .eq span{display:block}
+.barrierGuide .eq sub,.reading:has(.barrierGuide) #formula sub{font-size:.7em;line-height:0}
+.barrierGuide .leftTail{color:var(--left-tail)}
+.barrierGuide .rightTail{color:var(--right-tail)}
+@media(max-width:380px){.reading:has(.barrierGuide){padding-inline:13px}.barrierGuide .eq{padding-left:10px}}
 #mixBox label{justify-content:space-between;gap:3px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
 #mixBox input{width:100%;margin:6px 0}
 #selectionNote{line-height:1.45;margin-top:4px}
 #extras select{margin:0 0 3px}
 #extras label{font-size:13px}
-section.big #chap button{min-width:0}
-@container (max-width:760px){section.big #primaryBar #modes{grid-row:1;grid-column:1/-1}section.big #primaryBar #chap{grid-row:2;grid-column:1/3}section.big #primaryBar #full{grid-row:2;grid-column:3}}
-@container (max-width:390px){section.big #primaryBar #chap{grid-column:1/-1;justify-self:center}section.big #primaryBar #full{grid-row:3;grid-column:1/-1;justify-self:center}}
 @media(max-width:700px){nav{gap:3px;flex-wrap:wrap}nav button{padding:7px;font-size:12px}#modes{gap:3px}#modes button{font-size:11px;padding:6px}}
 #key{align-items:center}
 .lightScale,.endKey,.bars,.exact{display:flex;align-items:center;gap:9px}
@@ -122,10 +142,6 @@ section.big #chap button{min-width:0}
 .routeBar:before{background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 6px)}
 .routeStep:before{background:linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat,radial-gradient(circle,var(--ink) 3px,transparent 3.5px)}
 .routeExact:before{height:0;border-top:2px dashed #f5f7ff}
-#lookPlay{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:10px;margin:12px 0 2px;background:linear-gradient(115deg,#242541,#172d40);border:1px solid #405176;color:#e7edff}
-#lookPlay span{display:block;font-size:12px}
-#lookPlay #lookInfo{margin-top:4px;color:#acc3dc;font-size:11px}
-#lookPlay b{color:#a9eaff;margin-left:6px}
 #composer{background:#101422;border:1px solid #343953;border-radius:10px;margin:10px 0 14px;padding:10px}
 #composer summary{color:#e0ddff;font-size:13px;font-weight:550}
 #composer summary span{float:right;color:#9aa9c9;font-size:11px}
@@ -140,20 +156,178 @@ section.big #chap button{min-width:0}
 #customPlay{width:100%}
 #composer[open] summary span{display:none}
 #live{overflow-wrap:anywhere}
+/* Keep the palette's last row inside its six columns. */
+#palettes button:nth-child(n+19){grid-row:auto}
+section.big{
+ width:100%;height:100%;height:100dvh;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+section.big article,section.big aside,section.big .tools,section.big #viewBar,section.big #modes{min-width:0;min-height:0}
+section.big aside{overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere;scrollbar-gutter:auto}
+section.big aside :is(select,input,button,details){max-width:100%;min-width:0}
+section.big aside label{flex-wrap:wrap;row-gap:4px}
+section.big .tools{grid-template-columns:minmax(0,1fr);flex:none}
+section.big .tools .group{min-width:0}
+section.big article{overflow:auto;overscroll-behavior:contain}
+section.big aside #stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+section.big aside #layers{padding:10px 0;margin-top:16px}
+@media(max-width:720px){
+ section.big{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,38dvh)}
+ section.big.fold{grid-template-rows:minmax(0,1fr)}
+ section.big aside{max-height:none;padding:10px 14px 24px}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:560px){
+ section.big:not(.fold){grid-template-columns:minmax(0,1fr) clamp(252px,32vw,290px);grid-template-rows:minmax(0,1fr)}
+ section.big aside{border-top:0;border-left:1px solid var(--line);padding:10px 12px 24px}
+}
+@media(max-height:740px), (max-width:720px){
+ section.big .tools{gap:4px;padding:5px}
+ section.big .tools button,section.big #modes button,section.big #full,section.big #toggle{font-size:11px;min-height:32px;padding:5px 7px;min-width:0}
+ section.big #viewBar{min-height:0;gap:4px}
+ section.big #live{font-size:11px}
+ section.big .legend{padding:5px;gap:4px 10px;font-size:11px}
+ section.big #plot{min-height:90px}
+ section.big #full{min-width:0}
+}
+@media(pointer:coarse){
+ section.big aside input[type=number],section.big #composer input[type=number],section.big select{font-size:16px}
+ section.big aside input[type=range]{margin-block:12px}
+}
+/* Compact phone landscape controls only. Keep touch inputs large on focus. */
+@media (orientation:landscape) and (min-width:560px) and (max-height:540px){
+ section.big aside{font-size:13px;padding:8px 11px 18px}
+ section.big aside .muted{font-size:11.5px;line-height:1.4}
+ section.big aside :is(label,.row){column-gap:7px}
+ section.big aside label{margin:13px 0 5px}
+ section.big aside output{font-size:13px}
+ section.big aside :is(button,select){padding:7px 9px;min-height:34px}
+ section.big aside select{font-size:13px;margin:6px 0}
+ section.big aside #speed{margin:0;padding:4px 6px;min-height:30px}
+ section.big aside :is(#count,#limit){font-size:13px;height:32px;width:96px;padding:4px 6px}
+ section.big aside #sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ section.big aside #sizes button{min-height:26px;padding:3px 6px}
+ section.big aside #palette{margin:10px 0 4px}
+ section.big aside #palette summary{padding:8px}
+ section.big aside #palettes button{padding:6px 3px 4px}
+ section.big aside #composer{margin:8px 0 10px;padding:8px}
+ section.big aside #composer .track{margin-top:7px;gap:4px}
+ section.big aside #composer input[type=number]{font-size:12px}
+ section.big aside hr{margin-block:14px}
+}
+@media (orientation:landscape) and (min-width:560px) and (max-height:540px) and (pointer:coarse){
+ section.big aside input[type=number]:focus,section.big aside select:focus{font-size:16px!important}
+}
+ #gbChoice label{margin:8px 0 4px}#gbChoice select{margin:0 0 10px}
+ #gbScenes input{height:35px;min-width:0;padding:7px;color:white;background:#131827;border:1px solid #354565;border-radius:6px}
+ #gbScenes button{padding:7px 9px;font-size:12px;overflow-wrap:anywhere}#gbList .row{margin-top:7px}
+ #gbList button:first-child{flex:1;text-align:left}
+ section.gbm:not(.big) article{align-self:start;height:clamp(570px,76vh,940px);position:sticky;top:0}
+ section.gbm:not(.big){overflow:clip}
+ section.gbm #plot{min-height:0}section.gbm #modes{gap:4px}
+ section.gbm #modes button{padding-inline:8px}
+ section.gbm #viewBar{min-width:0}section.gbm #live{font-size:11px}
+ section.gbm #camera[hidden],section.gbm #guide[hidden]{display:none!important}
+ @media(max-width:900px){section.gbm:not(.big) article{height:clamp(445px,65dvh,625px);position:relative}}
+ @media(max-width:540px){nav{width:100%;justify-content:space-between;gap:0}nav button{font-size:11px;padding:5px 3px}section.gbm #modes{flex-wrap:nowrap;width:100%;justify-content:center}section.gbm #modes button{padding:5px 4px;font-size:11px;min-width:0}section.gbm #live{max-width:100%}}
+ @media(max-width:480px){section.gbm:not(.big) #primaryBar{display:grid;grid-template-columns:minmax(0,1fr) auto}section.gbm:not(.big) #primaryBar #modes{grid-column:1/-1}section.gbm:not(.big) #primaryBar #full{grid-column:2}}
+ @media(orientation:landscape) and (max-height:540px){section.big.gbm #guide{display:none!important}}
+ #gbIntro{border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:20px}
+.gbMoments{display:grid;grid-template-columns:1fr 1.42fr 1.15fr;gap:12px;margin:10px 0 16px}
+.gbMoments>div{padding:12px 14px;border:1px solid #303951;background:#111727;border-radius:10px;display:flex;flex-direction:column;gap:4px}
+.gbMoments span{font:17px/1.5 Georgia;color:#dad4fe;flex:1}
+.gbMoments b{font:17px monospace;color:var(--blue)}
+@media(max-width:830px){.gbMoments{grid-template-columns:1fr}.gbMoments>div{display:grid;grid-template-columns:1fr auto;gap:3px}.gbMoments span{grid-row:2;grid-column:1/-1;font-size:16px}}
+@media(max-width:480px){section.gbm #modes button{font-size:10px;padding-inline:2px;white-space:normal}}
+#plotTitle,#tailbox h3{margin:0;text-align:center;font:600 18px/1.25 system-ui;letter-spacing:.01em;color:#f0f5ff;padding:10px 6px 0;flex:none}
+#tailbox h3{font-size:14px}
+#live{color:#abbad3;font-size:12px;flex:1 1 100px;min-width:0;line-height:1.35}
+#key,#stats,output{font-variant-numeric:tabular-nums}
+#key>span{white-space:nowrap}
+#live:empty{display:none}
+#viewBar:not(:has(> :not([hidden]):not(#hint):not(:empty))){display:none}
+@media(max-width:580px),(max-height:500px){#plotTitle{font-size:15px;padding-top:5px}}
+section.big #plot{min-height:138px}
+@media(orientation:landscape) and (max-height:540px){section.big #guide{display:none}}
+#gbTime{margin:5px 0 14px}
+.gbTimeHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:13px}
+#gbRunTime{font-size:12px;color:#a0e7ff;padding:6px 7px;border:1px solid #35435c;border-radius:7px;background:#142136}
+#gbRunTime:hover{background:#223354}
+.gbTimeModes{display:grid;grid-template-columns:0.8fr 1.52fr;padding:3px;border:1px solid #33394f;background:#0a0e1b;border-radius:9px;gap:3px}
+.gbTimeModes button{font:500 12px/1.35 system-ui;padding:8px 1px;border-radius:6px;background:transparent;border:1px solid transparent;color:#afbad3}
+.gbTimeModes button[aria-pressed=true]{color:#faf9ff;background:#342c55;border-color:#7868a4}
+.gbTimeModes button:hover{color:white}
+#gbTimeNote{margin-top:6px;line-height:1.4;font-size:12px}
+@media(max-height:540px) and (orientation:landscape){section.big #gbTime{margin:3px 0 9px}section.big #gbTimeNote{font-size:11px}section.big .gbTimeModes button{font-size:11px;padding:6px 2px}}
+#composer summary span{max-width:50%;white-space:normal;overflow-wrap:anywhere;text-align:right;line-height:1.45}
+#composer summary{overflow:hidden}
+#sweepSelectRow{gap:5px;margin:12px 0 4px}
+#reloadSweep{flex-shrink:0;padding:4px 8px;font-size:17px;color:#b2c9f9;height:35px}
+#composer #tracks .track label{grid-column:1/-1;grid-row:1;padding-right:53px;line-height:1.35}
+.trackValue{grid-column:1/-1;grid-row:1;justify-self:end;font:11px monospace;color:#a8c9ff;pointer-events:none}
+.track:has(input:not(:checked)[type=checkbox]) .trackValue{color:#9ca8c6}
+#sweepChoice{margin:0;min-width:0;font-size:13px;background:#191f34;color:#e5ebff;padding:9px 6px;border-color:#46537b}
+#lookInfo{font-size:11px;color:#9cb5d5;margin:0 0 9px}
+#composer label[for=duration]{font-size:12px;margin:10px 0 6px;padding-top:9px;border-top:1px solid var(--line)}
+#composerHint,#saveNote{font-size:11px;color:#abb9d4;line-height:1.45;margin-top:7px}
+#sweepSaveRow{gap:6px;margin:16px 0 2px}
+#sweepName{height:33px;min-width:0;padding:6px 7px;color:white;background:#0a0d1b;cursor:text;border:1px solid #363d56;border-radius:6px;margin:0}
+#saveSweep,#removeSweep{font-size:12px;padding:7px 10px}
+#removeSweep{margin-top:8px;background:transparent;color:#f4acbe}
+#composer .track:has(input:checked) label{color:#cfc7ff}
+#customPlay{font-size:13px}
+@media(min-width:901px){section:not(.big):has(#composer[open]){overflow:clip}
+section:not(.big):has(#composer[open]) article{align-self:start;height:clamp(570px,76vh,940px);position:sticky;top:0}}
+/* The width available beside the parameter panel determines which controls fit. */
+#viewChoice,#full svg{display:none}
+section.big #primaryBar{display:grid;grid-template-columns:1fr auto 1fr;gap:7px}
+section.big #primaryBar select{
+ appearance:none;-webkit-appearance:none;color-scheme:dark;min-width:0;width:100%;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%23c5d8ef' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 11px center;background-size:11px;
+ margin:0;padding:0 30px 0 12px;font:550 13px/1.4 system-ui;height:38px
+}
+section.big #chap{max-width:158px;background-color:#102436;color:#b6e6ff;border-color:#3b627e}
+section.big #viewChoice{background-color:#292043;color:#e2d7ff;border-color:#705d9c}
+section.big #primaryBar select:is(:hover,:focus-visible){border-color:#bfadff}
+section.big #modes{justify-self:center;flex-wrap:wrap;justify-content:center}
+section.big #modes button,section.big #full{white-space:nowrap;flex:none}
+section.big #full{justify-self:end}
+section.big .tools{container-type:inline-size}
+@container (max-width:740px){
+ section.big #primaryBar{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto}
+ section.big #primaryBar #modes{display:none}
+ section.big #primaryBar #viewChoice{display:block;max-width:250px}
+ section.big #primaryBar #chap{max-width:188px}
+}
+@container (max-width:455px){
+ section.big #primaryBar{gap:5px}
+ section.big #primaryBar select{height:35px;font-size:12px;padding:0 23px 0 8px;background-position:right 7px center;background-size:10px}
+ section.big #primaryBar #full{width:36px;height:35px;min-width:0;padding:0;display:grid;place-items:center}
+ section.big #full svg{display:block}
+ section.big #fullName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@container (max-width:332px){
+ section.big #primaryBar select{font-size:11px;padding-inline:6px 18px;background-position:right 5px center}
+}
+@container (max-width:284px){
+ section.big #primaryBar{grid-template-columns:minmax(0,1fr) auto}
+ section.big #primaryBar #viewChoice{grid-row:2;grid-column:1/-1;max-width:none}
+}
 </style>
-<header><div class=row><svg width="38" height="34" viewBox="0 0 40 34" fill="none" stroke-width="2.2"><path d="M1 22Q9 -6 20 15T39 10" stroke="#8de6ff"/><path d="M1 27Q10 -1 20 20T39 15" stroke="#a397ff"/><path d="M1 17Q9 -11 20 10T39 5" stroke="#ede5ff"/></svg><strong>Stochastic Studio</strong></div><nav><button id=g>01　Genesis</button><button id=r>02　Reflection</button><button id=gir>03　Girsanov</button></nav></header>
+<header><div class=row><svg width="38" height="34" viewBox="0 0 40 34" fill="none" stroke-width="2.2"><path d="M1 22Q9 -6 20 15T39 10" stroke="#8de6ff"/><path d="M1 27Q10 -1 20 20T39 15" stroke="#a397ff"/><path d="M1 17Q9 -11 20 10T39 5" stroke="#ede5ff"/></svg><strong>Stochastic Studio</strong></div><nav><button id=g>01　Genesis</button><button id=r>02　Reflection</button><button id=gir>03　Girsanov</button><button id=gb>04　GBM</button></nav></header>
 <main><small>Brownian motion　 /　 <span id=num></span></small>
 <h1 id=title></h1><p id=desc hidden></p>
 <details id=lesson><summary>Concept, equations &amp; visualization</summary>
-<div class=reading><h2 id=conceptTitle></h2><p id=intuition></p><div class=math id=formula></div><p id=note></p><div id=walk></div>
+<div class=reading><h2 id=conceptTitle></h2><p id=intuition></p><div class=math id=formula></div><p id=note></p><div id=walk></div><div id=clockGuide></div>
 <h3>Simulation and geometry</h3><div id=method></div></div></details>
 <section><article><div class=tools>
-<div id=primaryBar><div id=chap hidden><button id=gen>Genesis</button><button id=refl>Reflection</button><button id=girFull>Girsanov</button></div><div class=group id=modes aria-label="Visualization">
-<button type=button>Sculpture</button><button type=button>Paths</button><button type=button>Density</button>
-</div><button id=full>⛶ Full screen</button></div>
+<div id=primaryBar><select id=chap hidden aria-label="Chapter" title="Chapter (1–4)"></select>
+<select id=viewChoice aria-label="Plot" title="Choose plot"></select><div class=group id=modes aria-label="Visualization">
+<button type=button>Sculpture</button><button type=button>Paths</button><button type=button>Density</button><button hidden></button><button hidden></button>
+</div><button id=full><span id=fullName>⛶ Full screen</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3m12 6v-6h6"/></svg></button></div>
 <div id=viewBar><div class=group id=camera><button id=pan>Pan</button><button id=minus aria-label="Zoom out">−</button><button id=plus aria-label="Zoom in">+</button><button id=home>Reset view</button></div><button id=toggle hidden>Hide controls</button><select id=quickSpeed hidden aria-label="Full screen speed"></select><button id=quickX hidden>▶ Sweep barrier</button><button id=action hidden>Play</button><span id=live></span><span class=muted id=hint></span></div>
 </div>
-<canvas id=plot aria-label="Brownian motion visualization"></canvas><div id=guide>Drag to orbit · Shift-drag or Pan to move · Scroll or pinch to zoom</div><div class=legend id=key></div>
+<h2 id=plotTitle></h2><canvas id=plot aria-labelledby=plotTitle></canvas><div id=guide>Drag to orbit · Shift-drag or Pan to move · Scroll or pinch to zoom</div><div class=legend id=key></div>
 <div id=layers role=group aria-label="Display options"><small>Show</small>
 <label><input type=checkbox id=showMean checked>Mean</label>
 <label><input type=checkbox id=band1>±1 SD</label>
@@ -162,6 +336,28 @@ section.big #chap button{min-width:0}
 <label><input type=checkbox id=showStats checked>Statistics</label></div></article>
 <aside><div class=row><small>Parameters</small><button id=reset>↺ Reset</button></div>
 <details id=palette><summary>Theme <span id=themeName></span></summary><p class=muted>Theme saved separately for each view.</p><div id=palettes role=group aria-label="Color themes"></div><p class=muted id=paletteHint></p></details>
+<div id=gbTools hidden>
+ <div id=gbChoice></div>
+</div>
+ <div id=gbTime>
+  <div class=gbTimeHead><span>Time mode</span><button id=gbRunTime>▶ Play T</button></div>
+  <div class=gbTimeModes role=group aria-label="Time mode">
+   <button id=gbScaling aria-pressed=true>Scaling</button>
+   <button id=gbProgress aria-pressed=false>Time progression</button>
+  </div>
+  <div class=muted id=gbTimeNote></div>
+ </div>
+<details id=composer><summary>Custom sweep <span id=sweepBadge>Presets &amp; ranges</span></summary>
+ <div class=row id=sweepSelectRow><select id=sweepChoice aria-label="Choose sweep"></select><button id=reloadSweep hidden aria-label="Reload sweep" title="Reload sweep">↺</button></div>
+ <div class=muted id=lookInfo></div>
+ <button class=primary id=customPlay>▶ Play custom sweep</button>
+ <p class=muted id=composerHint></p>
+ <label for=duration>Loop seconds at 1×<input id=duration type=number min=2 max=600 value=36 required></label>
+ <div class=track><span>Min</span><span>Max</span><span>Cycles</span></div><div id=tracks></div>
+ <div class=row id=sweepSaveRow><input id=sweepName maxlength=38 placeholder="Sweep name" aria-label="Sweep name"><button id=saveSweep>Save</button></div>
+ <div id=saveNote class=muted role=status></div>
+ <button id=removeSweep hidden>Delete sweep</button>
+</details>
 <label for=count><span>Simulation paths<br><span class=muted>Max 10,000,000</span></span> <input id=count type=number min=1 max=10000000 step=1 value=10000 required></label><div id=sizes role=group aria-label="Simulation presets"><button data-size=10000>10K</button><button data-size=50000>50K</button><button data-size=100000>100K</button><button data-size=500000>500K</button><button data-size=1000000>1M</button><button data-size=5000000>5M</button><button data-size=10000000>10M</button></div><div id=building role=status hidden></div><label id=limitLabel for=limit><span>Draw up to<br><span class=muted>Max 1,000 paths</span></span> <input id=limit type=number min=1 max=1000 step=1 value=150 required></label><div id=sample class=muted></div><div id=extras hidden>
 <div id=pathType><label for=selection>Path display</label><select id=selection><option value=hybrid>Hybrid sampling</option><option value=weighted>Weighted sampling</option></select><div id=mixBox><label for=criterion>Rank paths by</label><select id=criterion><option value=weight>Individual weight · Z(T)</option><option value=bars>Weighted bar height · ℚ</option></select><label for=mix><span id=randomPct>70% Random</span><span id=topPct>30% Tail</span></label><input type=range id=mix min=0 max=100 step=5 value=30 aria-label="Tail share">
 <label for=cutoff><span id=cutLabel>Minimum Z(T) percentile</span> <output id=cutPct>90%</output></label>
@@ -172,12 +368,11 @@ section.big #chap button{min-width:0}
 <div id=routeType><label for=route>Comparison</label><select id=route><option value=separate>Separate densities</option><option value=split>Paired paths</option><option value=hist>Terminal density overlay</option></select></div>
 </div><div id=params></div><div id=barTools hidden><span id=direction></span><button id=zero>Set x = 0</button></div><hr>
 <div class=row><small id=playTitle>Uniform sweep</small><select id=speed aria-label="Playback speed"></select></div>
-<details id=composer><summary>Custom sweep <span>Ranges &amp; cycles</span></summary>
-<button id=lookPlay title="Play the suggested ranges in this view’s theme"><span><span id=lookTitle></span><span id=lookInfo></span></span><b>▶</b></button>
-<label for=duration>Loop seconds at 1×<input id=duration type=number min=2 max=600 value=36 required></label>
-<div class=track><span>Min</span><span>Max</span><span>Cycles</span></div><div id=tracks></div>
-<p class=muted id=composerHint></p><button class=primary id=customPlay>▶ Play custom sweep</button></details>
 <div id=animate><select id=pick aria-label="Parameter to sweep"></select><div class=row><button id=play class=primary>▶　Play sweep</button><button id=seed title="Generate new paths">Resample</button></div><p class="muted footer" id=step></p></div>
-<div id=mirror><button id=countPlay style="width:100%">▶ Sweep paths</button><div class=muted style="margin:4px 0 12px">100 → 10M · Log scale</div><button id=sweepX>▶ Sweep barrier</button><div class=muted style="margin:0 0 14px">−2.5 to +2.5 · Fixed paths and horizon</div><button class=primary id=turn style="width:100%">▶　Reflect paths</button><label for=angle>Rotation<output id=deg></output></label><input type=range id=angle min=0 max=180 value=0><div id=tailbox><canvas id=tail aria-label="Two symmetric normal tails"></canvas><div class=muted id=tails></div></div></div></aside></section>
+<details hidden id=gbScenes><summary>Saved scenes</summary>
+ <p class=muted>On this device · parameters, seed, camera, theme and sweep plan</p>
+ <div class=row><input id=gbName maxlength=38 placeholder="Scene name" aria-label="Scene name"><button id=gbSave>Save</button></div>
+ <div id=gbList></div><div class=muted role=status id=gbStatus></div></details>
+ <div id=mirror><button id=countPlay style="width:100%">▶ Sweep paths</button><div class=muted style="margin:4px 0 12px">100 → 10M · Log scale</div><button id=sweepX>▶ Sweep barrier</button><div class=muted style="margin:0 0 14px">−2.5 to +2.5 · Fixed paths and horizon</div><button class=primary id=turn style="width:100%">▶　Reflect paths</button><label for=angle>Rotation<output id=deg></output></label><input type=range id=angle min=0 max=180 value=0><div id=tailbox><h3>Terminal density</h3><canvas id=tail aria-label="Two symmetric normal tails"></canvas><div class=muted id=tails></div></div></div></aside></section>
 <div class=stats id=stats></div>
-</main><script src="sample.js?v=30"></script><script src="themes.js?v=38"></script><script src="selection.js?v=37"></script><script src="girsanov.js?v=37"></script><script src="composer.js?v=38"></script><script src="studio.js?v=38"></script></html>
+</main><script src="sample.js?v=30"></script><script src="themes.js?v=41"></script><script src="selection.js?v=60"></script><script src="girsanov.js?v=61"></script><script src="framing.js?v=60"></script><script src="sweeps.js?v=60"></script><script src="composer.js?v=60"></script><script src="progression.js?v=60"></script><script src="reflection.js?v=60"></script><script src="gbm.js?v=63"></script><script src="studio.js?v=62"></script></html>
