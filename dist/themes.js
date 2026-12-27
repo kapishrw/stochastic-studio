@@ -94,7 +94,7 @@ function applyTheme(theme){
  if(initialized)queueDraw()
 }
 const viewThemes=new Map()
-function viewKey(){return (gbm?'m':gir?'g':ref?'r':'b')+mode}
+function viewKey(){return (globalThis.localVol?'l':numeraire?'n':heston?'h':gbm?'m':gir?'g':ref?'r':'b')+mode}
 function restoreTheme(){
  const key=viewKey()
  let name=viewThemes.get(key)
@@ -120,10 +120,10 @@ function initThemes(){
 }
 
 function updatePalettePreview(){
- const weights=gbm||gir&&mode===0
+ const weights=globalThis.localVol&&!mode||heston||gbm||gir&&mode===0
  const mono=singleHue
  const duo=themes.slice(12).some(t=>t[2][0]===seriesA)
- const time=!gir&&!ref&&mode!==1
+ const time=!globalThis.localVol&&!numeraire&&!gir&&!ref&&mode!==1
  for(const [i,button] of Array.from($('palettes').children).entries()){
   const [,stops,[a,b,c]]=themes[i]
   const colors=weights?previewColors(themes[i]):time?a+','+b:a+' 0 32%,transparent 32% 34%,'+b+' 34% 66%,transparent 66% 68%,'+c+' 68% 100%'
@@ -131,5 +131,5 @@ function updatePalettePreview(){
   button.style.setProperty('--preview',preview)
   if(a===seriesA)$('palette').style.setProperty('--chip',preview)
  }
- $('paletteHint').textContent=gbm?gbPalette():weights&&duo?'Left hue below 1 · Neutral at 1 · Right hue above 1':weights&&mono?'Brighter paths carry more weight. The midpoint marks 1.':weights?'Low weight → 1 → high weight. The scale stays fixed across themes.':ref?'Returning paths · Paths beyond the barrier · First hits':time?'Surface color follows time from left to right in the preview.':!gir?'Paths · Endpoint bars · Mean':mode===1?'Original · Transformed · Intersection':'Drifted paths · Reweighted paths · Exact'
+ $('paletteHint').textContent=globalThis.localVol?(mode?'The colors identify Heston, local volatility and matched GBM.':'Color shows annualized local volatility, from low to high.'):numeraire?(mode?'Color shows the sign of the adjustment.':'Colors distinguish the two measures and the reweighted estimate.'):heston?hPalette():gbm?gbPalette():weights&&duo?'Left hue below 1, neutral at 1 and right hue above 1':weights&&mono?'Brighter paths carry more weight. The midpoint marks 1.':weights?'Low weight → 1 → high weight. The scale stays fixed across themes.':ref?'Returning paths, paths beyond the barrier and first hits':time?'Surface color follows time from left to right in the preview.':!gir?'Paths, endpoint bars and mean':mode===1?'Original, transformed and overlap':'Drifted paths, reweighted paths and exact density'
 }

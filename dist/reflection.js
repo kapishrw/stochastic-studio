@@ -141,28 +141,62 @@ function reflectionHistory(T,x){
  }
  return bank.last={history,first,hit,above,x,T}
 }
+// Single path selects an illustration from the already simulated sample.
+// In Time progression use the end of a sweep to choose a returning path,
+// so rewinding before the hit never replaces the selected history.
+let reflectionChoice=null
 function reflectionFocus(data,horizon){
- const {first,history,x}=data,bank=reflectionBank,prior=bank.choice
- const sweeping=barrierAnim!==null||flight?.rows.x||movingInput('x')
- if(prior&&prior.horizon===horizon&&prior.index<first.length&&(sweeping||prior.x===x)){
-  prior.x=x
-  return prior.index
+ const {T,x}=v,side=x<0?-1:1,prior=reflectionChoice
+ const at=data&&(flight||movingInput('T'))?horizon:T
+ const same=prior&&prior.sample===prefix&&prior.progress===!!data
+ const sweepX=barrierAnim!==null||flight?.rows.x?.lo<flight?.rows.x?.hi
+ const keep=same&&prior.index>=0&&prior.index<paths.length&&
+  (sweepX||prior.x===x&&(prior.at===at||data&&!flight))
+ if(!same||prior.at!==at||prior.x!==x||prior.size!==paths.length){
+  const returns=[],j=Math.floor(n*at),f=Math.sqrt(n*at-j),root=Math.sqrt(T)
+  let best=-Infinity,index=-1
+  for(let i=0;i<paths.length;i++){
+   if(!data){
+    if(side*root*(side>0?maxima[i]:minima[i])>=side*x&&side*(root*ends[i]-x)<0)returns.push(i)
+    continue
+   }
+   const hit=data.first[i]
+   if(hit>at)continue
+   const p=data.history.curves[i],end=p[j]+(f?f*(p[j+1]-p[j]):0)
+   const returned=side*(x-end)>0
+   if(returned)returns.push(i)
+   // Prefer an early visit followed by a return by the one-year mark.
+   const mid=side*(x-p[Math.min(j,n)])>0,score=2*returned+mid-hit/at
+   if(score>best){best=score;index=i}
+   if(returned&&mid&&hit<at*.28)best=Infinity
+  }
+  if(keep)index=prior.index
+  else if(!data)index=returns[0]??(sweepX?0:-1)
+  else if(index<0)index=0
+  reflectionChoice={sample:prefix,progress:!!data,x,at,size:paths.length,index,returns}
  }
- // Pick one illustrative returning path over the *whole* fixed horizon.
- // Its identity cannot change as T moves through its first visit and back.
- let index=0,best=-Infinity
- const sign=x<0?-1:1,j=Math.floor(n*horizon),f=Math.sqrt(n*horizon-j)
- for(let i=0;i<first.length;i++){
-  if(first[i]>horizon)continue
-  const p=history.curves[i],end=p[j]+(f?f*(p[j+1]-p[j]):0)
-  const returned=sign*(x-end)>0
-  const mid=sign*(x-p[Math.min(j,n)])>0
-  const score=2*returned+mid-first[i]/horizon
-  if(score>best){best=score;index=i}
-  if(returned&&mid&&first[i]<horizon*.28)break
+ const {index,returns}=reflectionChoice
+ lockedPath=paths[index]??null
+ const button=$('nextPath')
+ const disabled=!returns.length||returns.length===1&&returns[0]===index
+ if(button.disabled!==disabled)button.disabled=disabled
+ const title=disabled?'No other returning path in the drawn sample. Use Resample for a new sample.':
+  'Show another path that hits the barrier and returns by T = '+axisNumber(at)
+ if(button.title!==title)button.title=title
+ let text='No returning path'
+ if(index>=0){
+  const hit=data?data.first[index]<=T:side*Math.sqrt(T)*(side>0?maxima[index]:minima[index])>=side*x
+  const end=Math.sqrt(T)*(data?data.history.z[index]:ends[index])
+  text='Path '+(index+1)+(!hit?' has no hit yet':side*(x-end)>0?' hit and returned':' hit the barrier')
  }
- bank.choice={index,horizon,x}
+ put($('reflectionStatus'),text)
  return index
+}
+function nextReflectionPath(){
+ if(!ref||!mode||!reflectionChoice?.returns.length)return
+ const {returns,index}=reflectionChoice
+ reflectionChoice.index=returns.find(i=>i>index)??returns[0]
+ draw()
 }
 function paintReflectionHistory(c,w,h,X,Y,R,horizon){
  const {T,x}=v,data=reflectionHistory(T,x)
@@ -171,7 +205,6 @@ function paintReflectionHistory(c,w,h,X,Y,R,horizon){
  const scale=(X(1)-X(0))/T,x0=X(0),y0=Y(x)
  const A=theta*Math.PI/180,dx=Math.sin(A)*w*.095/R,dy=Math.sin(A)*h*.07/R-Math.cos(A)*(h-52)/(2*R)
  const dots=[]
- if(mode)lockedPath=paths[start]
  c.save()
  c.lineJoin='round';c.lineWidth=mode?2:1
  for(let i=start;i<end;i++){

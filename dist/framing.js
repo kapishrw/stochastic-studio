@@ -1,6 +1,7 @@
 // The same phase convention drives playback and the one-time preview of the
 // loop. Duration changes speed, while relative cycle counts change the fit.
 function sweepPosition(row,u){
+ if(row.lo===row.hi)return row.lo
  return row.lo+(row.hi-row.lo)*(.5+.5*Math.cos(row.phase+2*Math.PI*u*row.cycles))
 }
 function sweepFootprint(x,y){
@@ -13,6 +14,24 @@ function sweepFootprint(x,y){
  const span=a=>x*Math.abs(Math.cos(a))+y*Math.abs(Math.sin(a))
  return Math.max(span(lo),span(hi))
 }
+// Bound the vertical projection for the entire elevation sweep. For a point
+// within the box, y = depth sin(pitch) − height cos(pitch). Include interior
+// extrema so the scale stays fixed, including when the camera goes underneath.
+function elevationExtent(depth,above,below=0){
+ const row=flight?.rows.pitch
+ const size=a=>depth*Math.abs(Math.sin(a))+Math.max(above*Math.cos(a),-below*Math.cos(a))
+ if(!row||row.lo===row.hi)return size(pitch)
+ const offset=flight.elevationOffset||0,tau=2*Math.PI
+ const lo=row.lo*Math.PI/180+offset,hi=row.hi*Math.PI/180+offset
+ let bound=Math.max(size(lo),size(hi))
+ for(const z of [above,-below]){
+  const angle=Math.atan2(depth,z)
+  for(const a of [angle,-angle]){
+   if(a+tau*Math.ceil((lo-a)/tau)<=hi)bound=Math.max(bound,Math.hypot(depth,z))
+  }
+ }
+ return bound
+}
 // Find the largest a*t + b*sqrt(t) over the visible path, including any
 // interior turning point in sqrt(t) when drift and volatility oppose.
 function pathBound(a,b,T){
@@ -20,6 +39,9 @@ function pathBound(a,b,T){
  return Math.max(0,a*t+b*Math.sqrt(t))
 }
 function planFrame(f){
+ if(globalThis.localVol)return lvFrame(f.rows)
+ if(numeraire)return nuFrame(f.rows)
+ if(heston)return hFrame(f.rows)
  const tracks=Object.entries(f.rows).filter(([k])=>k in v)
  const range=k=>f.rows[k]?[f.rows[k].lo,f.rows[k].hi]:[v[k],v[k]]
  const horizon=range(gbm?'years':'T')[1]
@@ -28,7 +50,7 @@ function planFrame(f){
  const at={...v},log=gbm&&mode===2&&!gbScale
  if(log)result.low=Infinity
  const equal=gir&&!mode&&$('weight').value==='equal'
- const reflecting=ref&&(f.rows.angle?.hi||theta)>0
+ const reflecting=ref&&(f.rows.angle?.hi??theta)>0
  function inspect(u){
   for(const [key,row] of tracks)at[key]=sweepPosition(row,u)
   if(gbm){
@@ -70,18 +92,17 @@ function planFrame(f){
  result.high*=1.014
  result.low*=result.low<0?1.012:.988
  if(gbm&&mode===4){
-  // A fixed-maturity Scaling view keeps its full comparison surface.
   // At the minimum maturity there is only one slice and no time span.
-  result.horizon=(f.rows.years||gbProgress)&&horizon>.02?horizon:gbInputs.years[2]
+  result.horizon=horizon>.02?horizon:gbInputs.years[2]
  }
- if(gbm&&gb3d())result.profile=gbProjectedFit(f,result,steps)
+ if(gbm&&gb3d()&&!f.boundsOnly&&!(f.rows.pitch?.lo<f.rows.pitch?.hi))result.profile=gbProjectedFit(f,result,steps)
  return result
 }
 // Measure the occupied part of the volume, including the tall ridge near
 // t=0. A box as tall as the peak at all four corners wastes vertical space.
 function gbProjectionKey(){
  return [pitch,flight?.rows.yaw?'orbit'+(flight.orbitOffset||0):yaw,mode===4?gbGreek:mode===0?gbLayer:mode,
-  gbProgress].join('|')
+  mode===4||gbProgress].join('|')
 }
 function gbProjectedFit(f,fit,steps){
  const {horizon}=fit,greek=mode===4
@@ -108,7 +129,7 @@ function gbProjectedFit(f,fit,steps){
    top=Math.min(top,v);bottom=Math.max(bottom,v)
   }
   for(let j=0;j<=12;j++){
-   const t=first+((greek&&!gbProgress?horizon:T)-first)*(j/12)**2
+   const t=first+(T-first)*(j/12)**2
    if(greek){
     const add=p=>{
      const g=gbBS(p,K,r,s,t)[gbGreek]
@@ -130,10 +151,10 @@ function gbProjectedFit(f,fit,steps){
  return {key:gbProjectionKey(),top:top-.035,bottom:bottom+.035}
 }
 function gbFraming(w,h,up,down,profile){
- const width=sweepFootprint(.86,.71),depth=sweepFootprint(.71,.86)*Math.abs(Math.sin(pitch))
- const cp=Math.cos(pitch),measured=profile?.key===gbProjectionKey()
- const top=measured?profile.top:-depth-Math.max(up*cp,-down*cp)
- const bottom=measured?profile.bottom:depth+Math.max(-up*cp,down*cp)
+ const width=sweepFootprint(.86,.71),depth=sweepFootprint(.71,.86)
+ const measured=profile?.key===gbProjectionKey()
+ const top=measured?profile.top:-elevationExtent(depth,up,down)
+ const bottom=measured?profile.bottom:elevationExtent(depth,down,up)
  const mx=w<500?32:46,my=h<250?21:30
  let sx=(w-2*mx)/(width*2),sy=(h-2*my)/Math.max(.4,bottom-top)
  sx=Math.min(sx,sy*1.62);sy=Math.min(sy,sx*1.2)

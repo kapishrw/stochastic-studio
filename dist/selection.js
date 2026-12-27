@@ -13,7 +13,7 @@ function syncMix(){
  const bars=$('criterion').value==='bars'
  const name=bars?'Peak':'Tail'
  const caption=bars?'Bar height percentile':'Minimum Z(T) percentile'
- $('criterion').options[1].textContent=$('weight').value==='equal'?'Original bar height · ℙ':'Weighted bar height · ℚ'
+ $('criterion').options[1].textContent=$('weight').value==='equal'?'Bar height under ℙ':'Bar height under ℚ'
  $('cutLabel').textContent=caption
  $('cutoff').setAttribute('aria-label',caption)
  $('mix').setAttribute('aria-label',name+' share')
@@ -128,12 +128,12 @@ function selectedPaths(kind,shown,tilt,sample,chart,history=null){
  const density=!weighted&&chart
  const cacheKey=[seed,N,shown,random,cut,Math.sign(tilt),history?.T].join(':')
  if(random===shown||(!density&&tilt===0)||(!weighted&&cut===0)){
-  put($('eligible'),random===shown?'All paths random':(N-random).toLocaleString('en-US')+' eligible · all remaining')
-  put(note,shown+' random · '+(tilt===0?'equal weights':'no filter'))
+  put($('eligible'),random===shown?'All paths random':(N-random).toLocaleString('en-US')+' remaining eligible paths')
+  put(note,shown+' random, '+(tilt===0?'equal weights':'no filter'))
   return girRandomPaths(history,shown)
  }
  if(weighted&&history){
-  put(note,'Sampled by Z(T) · repeats can overlap.')
+  put(note,'Sampling by Z(T) can draw the same path twice.')
   return girWeighted(history,sample.weights,shown)
  }
  if(!density&&!weighted&&hybridCache?.key===cacheKey){
@@ -204,8 +204,8 @@ function selectedPaths(kind,shown,tilt,sample,chart,history=null){
    seen+=m
   }
   if(!history)bridgeCache=next
-  put($('eligible'),size.toLocaleString('en-US')+' eligible · '+selected.size+(selected.size===1?' bar':' bars')+(outside?' + outside range':expanded?' · expanded':''))
-  put(note,random+' random · '+need+' from peak region')
+  put($('eligible'),size.toLocaleString('en-US')+' eligible across '+selected.size+(selected.size===1?' bar':' bars')+(outside?' + outside range':expanded?' (expanded)':''))
+  put(note,random+' random, '+need+' from peak region')
   return out
  }
  // A percentile filter must rank the current endpoints. Merge their sorted
@@ -237,7 +237,7 @@ function selectedPaths(kind,shown,tilt,sample,chart,history=null){
    if(i>=random)eligible+=m
   }
   const size=Math.max(need,eligible)
-  pool=eligible.toLocaleString('en-US')+' eligible'+(eligible<need?' · expanded to '+need:' after random draw')
+  pool=eligible.toLocaleString('en-US')+' eligible'+(eligible<need?' expanded to '+need:' after random draw')
   put($('eligible'),pool)
   ranks=drawRanks(size,need,seed)
   j=startJ;k=startK
@@ -264,7 +264,7 @@ function selectedPaths(kind,shown,tilt,sample,chart,history=null){
   }
  }
  if(!history)bridgeCache=next
- put(note,weighted?'Sampled by Z(T) · repeats can overlap.':random+' random · '+(shown-random)+' tail')
+ put(note,weighted?'Sampling by Z(T) can draw the same path twice.':random+' random, '+(shown-random)+' tail')
  if(!weighted)hybridCache={key:cacheKey,out,pool,note:note.textContent}
  return out
 }

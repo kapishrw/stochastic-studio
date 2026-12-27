@@ -1,0 +1,113 @@
+#hLayers{display:contents}
+.heston #hTools select{margin:6px 0 2px}
+.heston .hUnit{grid-template-columns:1fr 1fr;margin-top:13px}
+.heston #hPath{background:#171b2c;color:#d7caff;font:14px monospace;width:69px;height:32px;padding:5px;border:1px solid #424760;border-radius:6px;cursor:text}
+.heston #hPath::placeholder{color:#a5b9d3}
+.heston label[for=hPath]{margin-top:10px;gap:7px}
+.heston label[for=hPath] span{flex:1}
+.heston #hClear{font-size:12px;padding:6px 9px}
+.heston #hClear:disabled{color:#75829a;cursor:default}
+.heston #hTools label,.heston #params label{margin-top:14px}
+.heston #hSteps{margin:0;width:86px;padding:6px 9px}
+.heston #hFeller{margin-top:14px;font:12px/1.5 monospace;color:#badcf2}
+.heston #viewBar #hPlay{color:#b2edff;background:#102338;border-color:#38597e;white-space:nowrap}
+.heston.fold #viewBar #hPlay{display:none}
+.heston #live{font-size:12px;white-space:pre-wrap}
+.hKey{display:inline-flex;align-items:center;gap:8px}
+.hKey>span{width:clamp(72px,10vw,135px);height:6px;display:inline-block;border-radius:8px;background:var(--illumination)}
+.heston #plotTitle{font-weight:500}
+.heston #key{padding:11px 7px}
+.heston #hTools select,.heston #hSteps{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%23c5d8ef' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:11px;padding-right:30px}
+@media(min-width:901px){section.heston:not(.big) article{min-height:clamp(580px,78vh,970px)}}
+@media(max-width:980px){header nav{gap:4px}header nav button{padding:9px 6px}}
+@media(max-width:700px){header nav{width:100%;justify-content:space-between;gap:0}header nav button{padding:7px 3px}}
+@media(max-width:540px){
+ header nav button{font-size:11px;padding-inline:4px}
+ section.heston:not(.big) article{min-height:clamp(510px,72dvh,680px)}
+ section.heston:not(.big) #primaryBar{display:grid;grid-template-columns:1fr auto}
+ section.heston:not(.big) #primaryBar #modes{grid-column:1/-1;justify-content:space-between}
+ section.heston:not(.big) #primaryBar #modes button{font-size:12px;padding-inline:6px}
+ section.heston:not(.big) #primaryBar #full{grid-column:2}
+ section.heston:not(.big) #viewBar{min-width:0}
+ section.heston:not(.big) #live{font-size:11px}
+ section.heston #layers{gap:6px 9px}
+ section.heston #key{font-size:11px;gap:5px 10px}
+}
+@media(max-width:430px){
+ header nav{flex-wrap:nowrap}
+ header nav button{font-size:0}
+ header nav button:after{font-size:12px;content:attr(data-short)}
+ section.heston:not(.big) #primaryBar #modes button{font-size:11px;padding-inline:4px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ section.heston.big #key{padding:4px 1px}
+ section.heston.big #viewBar{min-height:0}
+ section.heston.big #live{font-size:11px}
+}
+
+.heston .hContext{font-size:.81rem;line-height:1.45;color:#a9c3dd;margin-top:2px;font-variant-numeric:tabular-nums}
+.heston #hFeller{white-space:pre-line;font-size:.8125rem}
+.heston #hTools label,.heston #params label{gap:5px;flex-wrap:wrap}
+.heston #params output,.heston #hTools output{margin-left:auto}
+#hNotes{max-width:1120px;margin-inline:auto;font-size:1rem;line-height:1.55;padding:0 clamp(14px,2vw,28px) 18px}
+#hNotes h2{font-size:clamp(1.5rem,2.15vw,2rem);margin:6px 0 10px}
+#hNotes p{color:#bcc7da;line-height:1.56;margin:7px 0 12px}
+#hNotes strong,#hNotes h3{font-size:1rem}
+#hNotes sub,#hNotes sup{font-size:.72em;line-height:0}
+#hNotes .eq{font-size:clamp(1.08rem,1.6vw,1.32rem);line-height:1.65;margin:8px 0;padding-left:12px}
+#hNotes .hTip{border-bottom:1px solid #2b3449;padding-bottom:14px;margin-bottom:0}
+.hTip strong{display:block;color:var(--blue);margin-bottom:3px}
+.hEquations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.hEquations>div{min-width:0}
+.hEquations .eq{border:0;padding-left:0!important}
+.hDerivation .eq>div+div{margin-top:2px}
+.hVar{color:#c7b1ff}
+.hStock{color:#8beaff}
+.hMeasures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#11182a;border-block:1px solid #2b3449;margin:6px 0 14px;padding:12px 0;row-gap:14px}
+.hMeasures>div{display:grid;align-content:space-between;border-left:1px solid #323c54;padding:0 14px}
+.hMeasures>div:first-child{border:0}
+.hMeasures output{font:1.5rem/1.5 Georgia,serif;font-variant-numeric:tabular-nums;color:#e1eaff}
+.hMeasures span,.hFinal .hParts{font:0.875rem/1.4 system-ui}
+.hMeasures span:last-child{color:#a6b8d4}
+.hParts{display:flex;flex-wrap:wrap;gap:3px 26px}
+.hFinal{background:#11182a;border:1px solid #394564;border-radius:8px;padding:12px 16px;margin:12px 0;font:1.22rem/1.6 Georgia;color:#ebedff}
+.hFinal .hParts{margin-top:5px}
+#hNotes .hMethod{padding:0;margin-top:16px}
+#lesson #hNotes summary{padding:12px 0 2px;color:#bdd7ff}
+@media(max-width:830px){
+ .hMeasures{grid-template-columns:1fr 1fr}
+ .hMeasures>div:nth-child(3){border:0}
+ .hEquations{grid-template-columns:1fr;gap:0}
+ #hNotes .hEquations h3{margin-top:12px}
+ .hMeasures>div{padding:0 8px}
+ .hFinal{padding:10px 12px;font-size:1.1rem}
+}
+#hCoordinates{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;column-gap:20px;row-gap:0;line-height:1.35;padding:4px 8px 1px;color:#bdcbe3;flex:none;font:16px/1.35 Georgia,serif}
+#hCoordinates sub{font-size:.7em;line-height:0}
+#hCoordinates span{white-space:nowrap}
+#hCoordinates .hScale{font:12px/1.4 system-ui;color:#b6c6e0}
+@media(max-width:540px),(max-height:480px){
+ #hCoordinates{font-size:14px;column-gap:13px;padding:2px 4px 0}
+ #hCoordinates .hScale{font-size:11px}
+}
+
+/* Terminal distribution controls */
+section.heston:not(.big) #modes{flex-wrap:wrap}
+.heston #hDirection{margin:0 0 6px}
+#hDirection button{font:17px/1.3 Georgia,serif;letter-spacing:.03em}
+#hDirection sub{font-size:.69em;line-height:0}
+#hDirection button[aria-pressed=true] .hSpotInk{color:#9fe5ff}
+#hDirection button[aria-pressed=true] .hVarInk{color:#d5bdff}
+.heston #hTools input#hFixed{height:34px;font:13px monospace;min-width:0;max-width:46%;padding:7px;background:#0a0e1b;color:#fff;border:1px solid #535b7a;border-radius:7px}
+#hRanks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+#hRanks button{padding:5px;font:12px system-ui;color:#bbc9de}
+#hRanks button[aria-pressed=true]{background:#193048;border-color:#4884a3;color:#b6eeff}
+.heston #hSliceInfo{margin-top:9px;font-size:12px}
+.hDash:before{content:'';display:inline-block;vertical-align:middle;width:21px;margin-right:7px;border-top:2px dashed #e9efff}
+.heston .hUnit.hThree{grid-template-columns:1fr 1.1fr .85fr}
+.heston .hUnit.hThree button{font-size:11px}
+.heston .hLimits{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px;font:12px system-ui;color:#97a6c2;margin:7px 0}
+.heston .hLimits input[type=number]{min-width:0;width:100%;height:33px;font:13px monospace;background:#0b0f1c;border:1px solid #494e6b;border-radius:6px;color:#f6f3ff;padding:5px 7px}
+.heston #hProbability{padding:10px 0;margin:10px 0 6px;border-block:1px solid #30354a;border-inline:none;border-radius:0;background:transparent}
+.heston #hProbability summary{font:500 13px system-ui;color:#b7e8ff;padding:0;cursor:pointer}
+.heston #hProbability .hContext{font-size:12px}

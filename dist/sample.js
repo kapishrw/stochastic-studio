@@ -85,7 +85,7 @@ function requestSample(size,nextSeed){
   const deadline=performance.now()+9
   do{batch.extend(Math.min(size,batch.size+32768))}while(batch.size<size&&performance.now()<deadline)
   if(batch.size<size){
-   put($('building'),'Preparing '+size.toLocaleString('en-US')+' · '+Math.floor(100*batch.size/size)+'%')
+   put($('building'),'Preparing '+size.toLocaleString('en-US')+' ('+Math.floor(100*batch.size/size)+'%)')
    setTimeout(chunk,0);return
   }
   stream=batch;stream.commit()
@@ -105,7 +105,7 @@ function extraTails(z,negative){
 }
 
 let counting=false
-const countHint='100 → 10M · Log scale · Same draws, fixed parameters.'
+const countHint='100 to 10M on a log scale with fixed parameters and draws'
 function sweepCount(){
  if(counting){stop();draw();return}
  stop()
@@ -120,7 +120,7 @@ function sweepCount(){
  const run=++generation
  counting=true
  let previous=performance.now(),position=Math.log10(start);
- $(ref?'countPlay':'play').textContent='Ⅱ　Pause'
+ $('play').textContent='Ⅱ Pause'
  function tick(now){
   if(run!==generation)return
   position=Math.min(7,position+Math.max(0,Math.min(80,now-previous))*speed()/3200)
