@@ -4,6 +4,8 @@ Explore stochastic processes through simulated paths, distributions and pricing 
 The [public Studio](https://stochastic-studio.satiny-glade-9751.chatgpt.site/) has seven chapters and 24 views.
 Each chapter includes a Concepts panel, worked examples and a guide to reading its plots.
 
+The [v112 snapshot](https://github.com/kapishrw/stochastic-studio/commit/d570a3c2bca5dbc8290965f67c864985474985cc) matches the published source. The working branch adds performance and storage fixes. See [the code review](REVIEW.md) for measurements and limitations.
+
 ## Explore the chapters
 
 | Chapter | A place to start |
@@ -33,6 +35,34 @@ Open [the local Studio](http://127.0.0.1:8080/). Run the test suite from the rep
 ```sh
 node --test tests/*.cjs
 ```
+
+## Development checks
+
+The unit suite and model benchmarks run with Node.js alone. The optional interaction tests use jsdom, and formatting uses Prettier. Only development tools are installed by npm.
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run test:ui
+npm run format:check
+npm run bench
+```
+
+Use `npm run test:ui -- --quick` to skip preset playback. The interaction suite runs the real application scripts with a recording canvas. Also inspect layout, pointer behavior and animation smoothness in a browser when changing rendering.
+
+## Source map
+
+`dist/` is the editable static source. Script order in `index.html` matters because the browser loads classic scripts with shared bindings.
+
+| Area | Entry points |
+| --- | --- |
+| Routing, camera, playback and redraw | `studio.js`, `axes.js`, `framing.js`, `themes.js` |
+| Sweep editor, plot bounds, saved plans and scenes | `composer.js`, `plotrange.js`, `sweeps.js`, `scenes.js` |
+| Brownian sampling and the first four chapters | `numerics.js`, `sample.js`, `progression.js`, `reflection.js`, `selection.js`, `girsanov.js`, `gbm.js` and the Genesis renderer in `studio.js` |
+| Variance, joint and conditional laws, pricing | `heston.js` and the `heston-*` model and plotting scripts |
+| Numeraire and local volatility | `numeraire.js`, `local.js`, their model and surface scripts, and `local-benchmark.js` |
+| Chapter notes, live values and plot guides | `concepts.js`, `concepts.css`, `heston-lesson.js`, `numeraire-lesson.js` |
+| Tests and benchmarks | `tests/` for Node regression tests, `checks/` for DOM interactions and timings |
 
 ## Recover published versions
 

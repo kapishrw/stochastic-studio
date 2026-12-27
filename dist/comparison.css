@@ -1,86 +1,296 @@
-#nuLayers{display:contents}
-#nuSummary{margin:16px 0 0;padding:12px 0 2px;border-top:1px solid #323b56;white-space:pre-wrap;color:#b8d4ec;font:13px/1.7 system-ui;font-variant-numeric:tabular-nums}
-.numeraire #params label{margin-top:15px;gap:4px;flex-wrap:wrap}
-.numeraire #live{font-size:12px;white-space:pre-wrap}
-.numeraire #nuTools .gbTimeModes{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 14px}
-.numeraire #nuTools button{font-size:13px}
-.numeraire:not(.big) #plot{min-height:clamp(314px,42dvh,600px)}
-@media(max-width:1110px){
- header{flex-wrap:wrap;height:auto;gap:10px;padding-block:14px}
- header nav{gap:4px}
- header nav button{padding:9px 6px}
+#nuLayers {
+  display: contents;
 }
-@media(max-width:620px){
- header nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:3px}
- header nav button{white-space:nowrap;padding:8px 2px;font-size:12px;min-height:34px}
- section.numeraire:not(.big) #modes{width:auto;flex-wrap:wrap}
- .numeraire #layers{gap:8px}
+#nuSummary {
+  margin: 16px 0 0;
+  padding: 12px 0 2px;
+  border-top: 1px solid #323b56;
+  white-space: pre-wrap;
+  color: #b8d4ec;
+  font: 13px/1.7 system-ui;
+  font-variant-numeric: tabular-nums;
 }
-#hBenchmark{margin-top:12px;font-size:14px}
-#hBenchmark .hUnit{margin-top:7px}
-#hBenchmark button{font-size:13px}
-#hCallVol{margin-top:6px}
-.numeraire #sampleRow[hidden]{display:none!important}
-@media(max-width:570px){
- .numeraire #live{font-size:11px;white-space:normal;text-align:right}
- .heston:not(.big) #primaryBar #modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
- .heston:not(.big) #primaryBar #modes button{min-width:0;white-space:normal;line-height:1.1}
+.numeraire #params label {
+  margin-top: 15px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.numeraire #live {
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.numeraire #nuTools .gbTimeModes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 10px 0 14px;
+}
+.numeraire #nuTools button {
+  font-size: 13px;
+}
+.numeraire:not(.big) #plot {
+  min-height: clamp(314px, 42dvh, 600px);
+}
+@media (max-width: 1110px) {
+  header {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 10px;
+    padding-block: 14px;
+  }
+  header nav {
+    gap: 4px;
+  }
+  header nav button {
+    padding: 9px 6px;
+  }
+}
+@media (max-width: 620px) {
+  header nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    gap: 3px;
+  }
+  header nav button {
+    white-space: nowrap;
+    padding: 8px 2px;
+    font-size: 12px;
+    min-height: 34px;
+  }
+  section.numeraire:not(.big) #modes {
+    width: auto;
+    flex-wrap: wrap;
+  }
+  .numeraire #layers {
+    gap: 8px;
+  }
+}
+#hBenchmark {
+  margin-top: 12px;
+  font-size: 14px;
+}
+#hBenchmark .hUnit {
+  margin-top: 7px;
+}
+#hBenchmark button {
+  font-size: 13px;
+}
+#hCallVol {
+  margin-top: 6px;
+}
+.numeraire #sampleRow[hidden] {
+  display: none !important;
+}
+@media (max-width: 570px) {
+  .numeraire #live {
+    font-size: 11px;
+    white-space: normal;
+    text-align: right;
+  }
+  .heston:not(.big) #primaryBar #modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .heston:not(.big) #primaryBar #modes button {
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.1;
+  }
 }
 
 /* Pricing comparison follows the width of the readout, including the full-screen rail. */
-#hCallTable{grid-column:1/-1;width:100%;border-spacing:0;font:13px/1.35 ui-monospace,monospace;font-variant-numeric:tabular-nums;text-align:right;color:#e9efff}
-#hCallTable :is(td,th){padding:3px 7px;white-space:nowrap}
-#hCallTable thead th{font:12px/1.3 system-ui;color:#b3bfd7;padding-top:0}
-#hCallTable th:first-child{text-align:left}
-#hCallTable tbody th{font:600 13px system-ui}
-#hCallTable tbody :is(th,td:first-of-type){color:var(--ink)}
-#hCallTable tbody tr+tr>*{border-top:1px solid #ffffff0d}
-#hCallTable td:last-child{min-width:125px}
-#hCallTable i{display:inline-block;width:54%;height:5px;margin-right:10px;vertical-align:middle;border-radius:4px;background:#ffffff0e}
-#hCallTable i::before{content:"";display:block;width:var(--ratio);height:100%;background:var(--ink);border-radius:inherit}
-@container (max-width:680px){
- #hCallTable :is(td,th){padding:3px 2px;font-size:12px}
- #hCallTable :is(td,th):nth-child(4){display:none}
- #hCallTable td:last-child{min-width:0}
- #hCallTable i{width:36%}
+#hCallTable {
+  grid-column: 1/-1;
+  width: 100%;
+  border-spacing: 0;
+  font:
+    13px/1.35 ui-monospace,
+    monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: #e9efff;
 }
-@container (max-width:510px){
- #hCallTable :is(td,th):nth-child(3){display:none}
- #hCallTable :is(td,th){font-size:11px}
- #hCallTable i{display:none}
+#hCallTable :is(td, th) {
+  padding: 3px 7px;
+  white-space: nowrap;
 }
-@container (max-width:345px){
- #hCallTable :is(td,th):nth-child(6){display:none}
- #hCallTable :is(td,th){white-space:normal}
+#hCallTable thead th {
+  font: 12px/1.3 system-ui;
+  color: #b3bfd7;
+  padding-top: 0;
+}
+#hCallTable th:first-child {
+  text-align: left;
+}
+#hCallTable tbody th {
+  font: 600 13px system-ui;
+}
+#hCallTable tbody :is(th, td:first-of-type) {
+  color: var(--ink);
+}
+#hCallTable tbody tr + tr > * {
+  border-top: 1px solid #ffffff0d;
+}
+#hCallTable td:last-child {
+  min-width: 125px;
+}
+#hCallTable i {
+  display: inline-block;
+  width: 54%;
+  height: 5px;
+  margin-right: 10px;
+  vertical-align: middle;
+  border-radius: 4px;
+  background: #ffffff0e;
+}
+#hCallTable i::before {
+  content: '';
+  display: block;
+  width: var(--ratio);
+  height: 100%;
+  background: var(--ink);
+  border-radius: inherit;
+}
+@container (max-width:680px) {
+  #hCallTable :is(td, th) {
+    padding: 3px 2px;
+    font-size: 12px;
+  }
+  #hCallTable :is(td, th):nth-child(4) {
+    display: none;
+  }
+  #hCallTable td:last-child {
+    min-width: 0;
+  }
+  #hCallTable i {
+    width: 36%;
+  }
+}
+@container (max-width:510px) {
+  #hCallTable :is(td, th):nth-child(3) {
+    display: none;
+  }
+  #hCallTable :is(td, th) {
+    font-size: 11px;
+  }
+  #hCallTable i {
+    display: none;
+  }
+}
+@container (max-width:345px) {
+  #hCallTable :is(td, th):nth-child(6) {
+    display: none;
+  }
+  #hCallTable :is(td, th) {
+    white-space: normal;
+  }
 }
 
 /* Chapter 07 */
-#lvGrid[hidden]{display:none!important}
-#lvGrid{margin-top:14px}
-#lvSteps{width:86px;margin:0;padding:6px 9px}
-#lvLayers{display:contents}
-.localVol #params .lvChoice{display:flex;align-items:center;justify-content:space-between}
-.localVol #params .lvChoice select{width:130px;margin:0;padding:6px 9px}
-.localVol #live{font-size:12px;white-space:pre-wrap}
-.localVol #params label{margin-top:14px;gap:4px;flex-wrap:wrap}
-.localVol:not(.big) #plot{min-height:clamp(365px,48dvh,650px)}
-.localVol #stats b{font-size:clamp(15px,1.36vw,22px);font-variant-numeric:tabular-nums}
-.localVol #stats div:last-child b{font-size:clamp(14px,1.24vw,21px)}
-.lvScale{display:inline-flex;align-items:center;gap:8px}
-.lvScale em{height:7px;border-radius:4px;width:clamp(75px,10vw,160px)}
-@media(max-width:1360px){
- header{flex-wrap:wrap;gap:8px;height:auto;padding-block:12px}
- header nav{gap:4px}
- header nav button{padding-inline:8px}
+#lvGrid[hidden] {
+  display: none !important;
 }
-@media(max-width:915px){
- header nav{width:100%;justify-content:space-between;gap:0}
- header nav button{font-size:12px;padding-inline:4px}
+#lvGrid {
+  margin-top: 14px;
 }
-@media(max-width:720px){
- header nav{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
- header nav button{flex:1 0 21%;white-space:nowrap;padding:6px 3px}
- .localVol #live{font-size:11px;white-space:normal;text-align:right}
- section.localVol:not(.big) #primaryBar #modes{display:grid;grid-template-columns:1.2fr 1.2fr .85fr;width:100%}
- section.localVol:not(.big) #primaryBar #modes button{white-space:normal;line-height:1.2;min-width:0}
+#lvSteps {
+  width: 86px;
+  margin: 0;
+  padding: 6px 9px;
+}
+#lvLayers {
+  display: contents;
+}
+.localVol #params .lvChoice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.localVol #params .lvChoice select {
+  width: 130px;
+  margin: 0;
+  padding: 6px 9px;
+}
+.localVol #live {
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.localVol #params label {
+  margin-top: 14px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.localVol:not(.big) #plot {
+  min-height: clamp(365px, 48dvh, 650px);
+}
+.localVol #stats b {
+  font-size: clamp(15px, 1.36vw, 22px);
+  font-variant-numeric: tabular-nums;
+}
+.localVol #stats div:last-child b {
+  font-size: clamp(14px, 1.24vw, 21px);
+}
+.lvScale {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.lvScale em {
+  height: 7px;
+  border-radius: 4px;
+  width: clamp(75px, 10vw, 160px);
+}
+@media (max-width: 1360px) {
+  header {
+    flex-wrap: wrap;
+    gap: 8px;
+    height: auto;
+    padding-block: 12px;
+  }
+  header nav {
+    gap: 4px;
+  }
+  header nav button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 915px) {
+  header nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  header nav button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 720px) {
+  header nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+  }
+  header nav button {
+    flex: 1 0 21%;
+    white-space: nowrap;
+    padding: 6px 3px;
+  }
+  .localVol #live {
+    font-size: 11px;
+    white-space: normal;
+    text-align: right;
+  }
+  section.localVol:not(.big) #primaryBar #modes {
+    display: grid;
+    grid-template-columns: 1.2fr 1.2fr 0.85fr;
+    width: 100%;
+  }
+  section.localVol:not(.big) #primaryBar #modes button {
+    white-space: normal;
+    line-height: 1.2;
+    min-width: 0;
+  }
 }

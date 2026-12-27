@@ -1,7 +1,11 @@
-const {test}=require('node:test')
-const assert=require('node:assert/strict')
-const source=require('node:fs').readFileSync(require.resolve('../dist/heston-render.js'),'utf8')
-const render=new Function('kind','vol',source+`
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const source = require('node:fs').readFileSync(require.resolve('../dist/heston-render.js'), 'utf8')
+const render = new Function(
+  'kind',
+  'vol',
+  source +
+    `
  const node={dataset:{}},$=()=>node,canvas={setAttribute(){}},hKind=()=>kind
  const mesh=kind==='mesh',surface=kind==='surface',joint=kind==='joint'
  const mode=mesh?3:joint?2:0,hState={vol},v={hXi:.42}
@@ -18,27 +22,36 @@ const render=new Function('kind','vol',source+`
   vLabel:x=>vol?Math.round(100*x)+'%':String(x),vol,peak:8,p,f,tau:2/3,txt:12})
  const key=[...node.innerHTML.matchAll(/color:(#[0-9a-f]{6})/g)].slice(0,3).map(m=>m[1])
  return {labels,strokes,dots,key}
-`)
+`
+)
 
-for(const kind of ['paths','surface','joint','mesh']){
- test('Heston '+kind+' matches coordinate colors to axes, labels and endpoints',()=>{
-  const time='#ffda94',price='#9fe5ff',variance='#d5bdff',density='#8ef0c7'
-  for(const vol of kind==='mesh'?[false]:[false,true]){
-   const {labels,strokes,dots,key}=render(kind,vol)
-   const check=(color,...texts)=>texts.forEach(t=>assert.equal(labels[t],color,t))
-   assert.equal(new Set(strokes).size,3)
-   assert.deepEqual(key,strokes)
-   if(kind!=='mesh'){
-    check(time,'Time t (years)','T = 2','3')
-    assert.ok(dots.includes(time))
-   }else check(price,'Terminal price','60','140')
-   if(kind==='joint'){
-    check(price,'Price Sₜ','S₀=100','60','140')
-    assert.ok(dots.includes('#fff'))
-   }
-   if(kind==='paths')check('#9fe5ff','Path index','1','30')
-   if(kind==='mesh'||kind==='surface')check(density,kind==='mesh'?'Joint density f':'Density f','8')
-   check(variance,kind==='mesh'?'Terminal variance':vol?'Volatility σₜ':'Variance Vₜ',vol?'50%':'0.25')
-  }
- })
+for (const kind of ['paths', 'surface', 'joint', 'mesh']) {
+  test('Heston ' + kind + ' matches coordinate colors to axes, labels and endpoints', () => {
+    const time = '#ffda94',
+      price = '#9fe5ff',
+      variance = '#d5bdff',
+      density = '#8ef0c7'
+    for (const vol of kind === 'mesh' ? [false] : [false, true]) {
+      const { labels, strokes, dots, key } = render(kind, vol)
+      const check = (color, ...texts) => texts.forEach(t => assert.equal(labels[t], color, t))
+      assert.equal(new Set(strokes).size, 3)
+      assert.deepEqual(key, strokes)
+      if (kind !== 'mesh') {
+        check(time, 'Time t (years)', 'T = 2', '3')
+        assert.ok(dots.includes(time))
+      } else check(price, 'Terminal price', '60', '140')
+      if (kind === 'joint') {
+        check(price, 'Price Sₜ', 'S₀=100', '60', '140')
+        assert.ok(dots.includes('#fff'))
+      }
+      if (kind === 'paths') check('#9fe5ff', 'Path index', '1', '30')
+      if (kind === 'mesh' || kind === 'surface')
+        check(density, kind === 'mesh' ? 'Joint density f' : 'Density f', '8')
+      check(
+        variance,
+        kind === 'mesh' ? 'Terminal variance' : vol ? 'Volatility σₜ' : 'Variance Vₜ',
+        vol ? '50%' : '0.25'
+      )
+    }
+  })
 }

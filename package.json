@@ -1,0 +1,15 @@
+{
+  "name": "stochastic-studio",
+  "private": true,
+  "description": "Static probability and pricing visualizations",
+  "scripts": {
+    "test": "node --test tests/*.cjs",
+    "test:ui": "node checks/studio-dom.cjs",
+    "bench": "node checks/bench.cjs",
+    "format:check": "prettier --check 'dist/*.js' 'dist/*.css' 'tests/**/*.cjs' 'checks/*.cjs'"
+  },
+  "devDependencies": {
+    "jsdom": "31.3.0",
+    "prettier": "3.6.2"
+  }
+}

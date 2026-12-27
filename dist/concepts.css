@@ -1,0 +1,825 @@
+#lesson .concepts {
+  --ink: #e9ecff;
+  --dim: #c0cbe1;
+  --quiet: #a9b8d5;
+  --sky: #8be6ff;
+  --iris: #ccbcff;
+  --rule: #2a354e;
+  color: var(--ink);
+  font:
+    400 1rem/1.58 system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  max-width: 1050px;
+  margin: auto;
+  padding: 2px clamp(14px, 3.5vw, 42px) 22px;
+  text-align: left;
+}
+#lesson .concepts :is(h2, h3, p, details, div) {
+  min-width: 0;
+}
+#lesson .concepts h2 {
+  font:
+    normal clamp(1.48rem, 2.4vw, 1.95rem) / 1.23 Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  color: #f2f4ff;
+  margin: 1.15em 0 0.38em;
+}
+#lesson .concepts [data-core] > h2:first-child {
+  margin-top: 0.55em;
+}
+#lesson .concepts h3 {
+  font:
+    600 1.05rem/1.42 system-ui,
+    sans-serif;
+  color: var(--ink);
+  margin: 1.18em 0 0.32em;
+}
+#lesson .concepts p {
+  color: var(--dim);
+  margin: 0.4em 0 0.72em;
+  line-height: 1.58;
+}
+#lesson .concepts strong {
+  color: #edf3ff;
+  font:
+    600 1em/1.5 system-ui,
+    sans-serif;
+}
+#lesson .concepts :is(sup, sub) {
+  line-height: 0;
+  font-size: 0.72em;
+  letter-spacing: normal;
+}
+#lesson .concepts sub {
+  vertical-align: sub;
+}
+#lesson .concepts sup {
+  vertical-align: super;
+}
+#lesson .concepts .stock {
+  color: var(--sky);
+}
+#lesson .concepts :is(.variance, .mix) {
+  color: var(--iris);
+}
+#lesson .concepts .eq {
+  font:
+    400 clamp(1.08rem, 1.8vw, 1.29rem) / 1.7 Georgia,
+    'Times New Roman',
+    serif;
+  color: #e2ddff;
+  margin: 12px 0;
+  padding: 2px 0 2px 15px;
+  border-left: 2px solid #8e76df;
+  overflow-wrap: anywhere;
+  font-variant-numeric: lining-nums;
+  text-wrap: pretty;
+}
+#lesson .concepts .eq > div + div {
+  margin-top: 3px;
+}
+#lesson .concepts .outcome {
+  border: 1px solid #354564;
+  border-radius: 8px;
+  margin: 12px 0;
+  padding: 9px 17px;
+  background: #121b30;
+}
+#lesson .concepts .outcome .eq {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #f0f5ff;
+}
+#lesson .concepts .integral,
+#lesson .concepts .driver {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  line-height: 1;
+  padding-right: 0.12em;
+  margin-bottom: 0.11em;
+}
+#lesson .concepts .integral {
+  font-size: 1.4em;
+  margin-left: 0.06em;
+}
+#lesson .concepts :is(.integral, .driver) > span {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-left: 0.03em;
+}
+#lesson .concepts :is(.integral, .driver) :is(sup, sub) {
+  display: block;
+  line-height: 1.08;
+  font-size: 0.64em;
+}
+#lesson .concepts .integral :is(sup, sub) {
+  font-size: 0.5em;
+}
+#lesson .concepts .integral sup {
+  margin-left: 0.4em;
+}
+#lesson .concepts .integral sub {
+  margin-right: 0.18em;
+}
+#lesson .concepts .nowrap {
+  white-space: nowrap;
+}
+#lesson .concepts .aside {
+  font-size: 0.94rem;
+  color: var(--quiet);
+}
+#lesson .concepts .legend {
+  display: flex;
+  gap: 3px 24px;
+  flex-wrap: wrap;
+  font:
+    400 0.93rem/1.55 system-ui,
+    sans-serif;
+}
+#lesson .concepts details {
+  padding: 0;
+  margin: 0.4em 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+}
+#lesson .concepts details > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.6em 0;
+  list-style: none;
+  color: #c1d6fc;
+  font:
+    550 1rem/1.45 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+#lesson .concepts details > summary::marker {
+  content: '';
+}
+#lesson .concepts details > summary:after {
+  content: '＋';
+  float: none;
+  color: var(--sky);
+  font-weight: 400;
+}
+#lesson .concepts details[open] > summary:after {
+  content: '−';
+}
+#lesson .concepts summary:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+#lesson .concepts .plot-reading {
+  border-top: 1px solid var(--rule);
+  margin-top: 10px;
+  padding-top: 16px;
+}
+#lesson .concepts .plot-reading h3 {
+  margin-top: 0;
+  color: var(--sky);
+}
+#lesson .concepts .metrics {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
+  background: #101829;
+  border-block: 1px solid var(--rule);
+  padding: 0.75rem 0;
+  row-gap: 1em;
+}
+#lesson .concepts .metrics > div {
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px;
+  border-left: 1px solid #303b54;
+}
+#lesson .concepts .metrics > div:first-child {
+  border: 0;
+}
+#lesson .concepts .metrics span {
+  color: var(--dim);
+  font-size: 0.88rem;
+}
+#lesson .concepts .metrics b {
+  font:
+    normal 1.4rem/1.6 Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  #lesson .concepts .eq {
+    padding-left: 10px;
+  }
+  #lesson .concepts .outcome {
+    padding: 8px 11px;
+  }
+  #lesson .concepts .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #lesson .concepts .metrics > div:nth-child(odd) {
+    border-left: 0;
+  }
+}
+@media (max-width: 380px) {
+  #lesson .concepts .nowrap {
+    white-space: normal;
+  }
+}
+
+#lesson[data-concepts-ready] > .reading {
+  display: none !important;
+}
+#heShockWidths,
+#heConditionalBand {
+  scroll-margin-top: calc(var(--index-height) + var(--row-height) + 0.5rem);
+}
+#heShockWidths .bandTable {
+  container-type: inline-size;
+  overflow-x: auto;
+  max-width: 42rem;
+  margin: 1rem 0;
+}
+#heShockWidths table {
+  width: 100%;
+  min-width: 18rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#heShockWidths :is(th, td) {
+  padding: 0.42rem 0.55rem;
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+#heShockWidths th {
+  font-weight: 550;
+  color: var(--dim);
+}
+#heShockWidths thead {
+  background: #101829;
+}
+#heShockWidths thead th[rowspan] {
+  width: 12%;
+}
+#heShockWidths .compactLabel {
+  display: none;
+}
+#heShockWidths thead tr:first-child th:nth-child(2) {
+  color: var(--sky);
+}
+#heShockWidths thead tr:first-child th:nth-child(3) {
+  color: #ff9bc1;
+}
+#heShockWidths tbody td {
+  background: linear-gradient(to right, #55d6ff30 var(--width), transparent var(--width)) center /
+    calc(100% - 0.55rem) 72% no-repeat;
+}
+#heShockWidths tbody td:nth-child(n + 4) {
+  background-image: linear-gradient(to right, #ff7eb430 var(--width), transparent var(--width));
+}
+#heShockWidths
+  :is(thead tr:first-child th:nth-child(3), thead tr + tr th:nth-child(3), tbody td:nth-child(4)) {
+  border-left: 1px solid var(--rule);
+}
+#heShockWidths tbody tr:last-child > * {
+  border-top: 2px solid var(--rule);
+}
+@container (max-width:32rem) {
+  #heShockWidths :is(th, td) {
+    padding: 0.45rem 0.16rem;
+    font-size: 0.875rem;
+  }
+  #heShockWidths thead th[rowspan] {
+    width: 2.7rem;
+  }
+}
+@container (max-width:24rem) {
+  #heShockWidths .fullLabel {
+    display: none;
+  }
+  #heShockWidths .compactLabel {
+    display: inline;
+  }
+}
+#heForwardMean {
+  scroll-margin-top: calc(var(--index-height) + var(--row-height) + 0.5rem);
+}
+#heConditionalMean .pathMean {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 1.35em;
+  color: var(--sky);
+}
+#heConditionalMean .pathMean svg,
+#heConditionalMean .pathMean > span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 100%;
+  height: 0.45em;
+}
+#heConditionalMean .pathMean > span {
+  top: calc(100% + 0.55em);
+  height: auto;
+  text-align: center;
+  font-size: 0.85em;
+  line-height: 1.15;
+}
+#heCorrelation {
+  container-type: inline-size;
+}
+#heCorrelation .rhoClouds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 1.1rem 0 0.55rem;
+}
+#heCorrelation figure {
+  margin: 0;
+  background: #0a1121;
+  border-block: 1px solid var(--rule);
+}
+#heCorrelation figcaption {
+  text-align: center;
+  font:
+    normal 1.14rem/1.5 Georgia,
+    serif;
+  color: #f1f3ff;
+  padding: 0.28em 0;
+}
+#heCorrelation canvas {
+  height: auto;
+  max-width: 24rem;
+  margin: auto;
+}
+#lesson :is(#heCorrelation, #heConditionalMean) .highV {
+  color: #ff9bc1;
+}
+#lesson :is(#heCorrelation, #heConditionalMean) .lowV {
+  color: var(--sky);
+}
+@container (max-width:48rem) {
+  #heCorrelation .rhoClouds {
+    grid-template-columns: 1fr;
+  }
+}
+#lesson .concepts {
+  --index-height: 3.5rem;
+  --row-height: 3.05rem;
+  padding-bottom: 0.6rem;
+  scroll-margin-top: 1rem;
+}
+#lesson .conceptIndex {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: var(--index-height);
+  background: #0c101c;
+  border-bottom: 1px solid var(--rule);
+}
+#lesson .conceptIndex h2 {
+  margin: 0;
+  font:
+    600 1rem/1.2 system-ui,
+    sans-serif;
+  color: var(--iris);
+  letter-spacing: normal;
+}
+#lesson .conceptIndex > div {
+  display: flex;
+  gap: 0.4rem;
+}
+#lesson .conceptIndex button {
+  padding: 0.4rem 0.7rem;
+  font:
+    500 0.875rem/1.3 system-ui,
+    sans-serif;
+  border-radius: 6px;
+  background: #141c2d;
+  color: #d8e2f5;
+  border: 1px solid #33405a;
+}
+#lesson .conceptIndex button:hover {
+  border-color: #9584ce;
+  background: #1c2239;
+}
+#lesson .concepts .conceptGroup {
+  margin: 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: var(--index-height);
+}
+#lesson .concepts .conceptGroup > summary {
+  padding: 0.6rem 0.55rem;
+  min-height: var(--row-height);
+  margin: 0;
+  border: 0;
+  gap: 0.5rem;
+  background: #0c101c;
+  color: #eef1ff;
+}
+#lesson .conceptGroup > summary :is(h2, h3) {
+  margin: 0;
+  font:
+    550 1.05rem/1.45 system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  color: inherit;
+}
+#lesson .concepts [data-plot-group] > summary {
+  color: var(--sky);
+}
+#lesson .concepts .plot-reading h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.85rem;
+}
+#lesson .concepts [data-plot-count] {
+  font-size: 0.89rem;
+  font-weight: 450;
+  color: var(--dim);
+}
+#lesson .concepts [data-plot-guide] {
+  margin-top: 0;
+}
+#lesson .concepts [data-plot-guide] > summary {
+  gap: 0.8rem;
+  padding: 0.78rem 0.6rem 0.78rem 0.7rem;
+}
+#lesson .concepts [data-plot-guide] > summary:hover {
+  background: #131c30;
+}
+#lesson .concepts .plotTitle {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 0.16rem 1.1rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+#lesson .concepts [data-plot-name] {
+  flex: 0 1 13.2rem;
+}
+#lesson .concepts .plotTopic {
+  flex: 1 1 18rem;
+  font-size: 0.925rem;
+  font-weight: 400;
+  color: var(--dim);
+}
+#lesson .concepts .currentPlot {
+  display: none;
+  color: var(--sky);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+#lesson .concepts [data-current-plot] > summary {
+  background: #101e31;
+  box-shadow: inset 3px 0 var(--sky);
+  color: var(--sky);
+}
+#lesson .concepts [data-current-plot] .currentPlot {
+  display: block;
+}
+#lesson .concepts [data-plot-guide] > [data-plot-content] {
+  padding-top: 0.45rem;
+  padding-bottom: 1rem;
+  margin: 0.25rem 0 0.45rem 0.65rem;
+}
+#lesson .concepts [data-he-intro] > p:first-child {
+  margin-top: 0;
+}
+@media (max-width: 600px) {
+  #lesson .concepts [data-plot-guide] > summary {
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    padding: 0.8rem 0.35rem 0.8rem 0.6rem;
+  }
+  #lesson .concepts .plotTitle {
+    flex-basis: 75%;
+    display: block;
+  }
+  #lesson .concepts .plotTopic {
+    display: block;
+    margin-top: 0.2rem;
+  }
+  #lesson .concepts [data-current-plot] .currentPlot {
+    order: -1;
+    flex-basis: 100%;
+  }
+  #lesson .concepts [data-plot-guide] > [data-plot-content] {
+    margin-left: 0;
+    padding-inline: 0.25rem;
+    border: 0;
+  }
+}
+#lesson .concepts .conceptGroup[open] > summary {
+  position: sticky;
+  top: var(--index-height);
+  z-index: 2;
+  background: #171e33;
+  color: #d4c8ff;
+  box-shadow: inset 3px 0 #b59eff;
+}
+#lesson .concepts .conceptGroup > summary:hover {
+  background: #151c2f;
+}
+#lesson .concepts .conceptGroup > summary:after {
+  font-size: 1.15rem;
+  color: #c4b6ff;
+}
+#lesson .conceptBody {
+  padding: 0.6rem 0.75rem 1rem;
+}
+#lesson .conceptBody > h3:first-child {
+  margin-top: 0.2rem;
+}
+#lesson .conceptBody > details:first-child {
+  border-top: 0;
+  margin-top: 0;
+}
+#lesson .conceptBody details {
+  scroll-margin-top: calc(var(--index-height) + var(--row-height) + 0.5rem);
+}
+#lesson .conceptBody details > div {
+  padding: 0 0.3rem 0.3rem clamp(0.45rem, 1.4vw, 1.25rem);
+  border-left: 1px solid #36435e;
+}
+#lesson .conceptBody details > div > h3:first-child {
+  margin-top: 0.25rem;
+}
+#lesson .conceptBody details[open] > summary {
+  color: var(--sky);
+}
+#lesson .concepts summary:focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 600px) {
+  #lesson .concepts {
+    --row-height: 4.55rem;
+  }
+  #lesson .conceptBody {
+    padding: 0.45rem 0.1rem 0.9rem;
+  }
+  #lesson .concepts .conceptGroup > summary {
+    padding: 0.6rem 0.4rem;
+    min-height: 3rem;
+  }
+  #lesson .conceptGroup > summary :is(h2, h3) {
+    font-size: 1rem;
+  }
+  #lesson .conceptIndex button {
+    padding: 0.48rem 0.4rem;
+  }
+}
+@media (max-width: 410px) {
+  #lesson .concepts {
+    --index-height: 5rem;
+  }
+  #lesson .conceptIndex {
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 0.4rem;
+  }
+  #lesson .conceptIndex h2 {
+    width: 100%;
+    text-align: center;
+  }
+}
+@media (max-height: 480px) {
+  #lesson .conceptIndex {
+    position: static;
+  }
+  #lesson .concepts .conceptGroup[open] > summary {
+    top: 0;
+  }
+}
+#sampling,
+#nuTerminalMean {
+  scroll-margin-top: calc(var(--index-height) + var(--row-height) + 1rem);
+}
+#samplingGrid {
+  container-type: inline-size;
+}
+#samplingGrid .samplingMethods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0.8rem 0;
+  background: #0b1222;
+  border-block: 1px solid var(--rule);
+}
+#samplingGrid .samplingMethods > div {
+  display: flex;
+  flex-direction: column;
+  padding: 0 1rem;
+}
+#samplingGrid .samplingMethods > div + div {
+  border-left: 1px solid var(--rule);
+}
+#samplingGrid .samplingMethods strong {
+  color: var(--sky);
+}
+#samplingGrid .samplingMethods .eq {
+  margin: auto 0 0;
+}
+#samplingGrid table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  margin: 1rem 0;
+}
+#samplingGrid :is(td, th) {
+  padding: 0.46rem 0.7rem;
+  text-align: right;
+  border-bottom: 1px solid var(--rule);
+}
+#samplingGrid th {
+  font-weight: 550;
+}
+#samplingGrid th:first-child {
+  text-align: left;
+}
+#samplingGrid thead {
+  color: var(--dim);
+  background: #101829;
+}
+#samplingGrid tbody td:first-of-type {
+  color: var(--sky);
+}
+#samplingGrid tbody tr:last-child {
+  background: #101829;
+}
+#samplingGrid #samplingBins {
+  margin-bottom: 0.8rem;
+  border-bottom: 1px solid var(--rule);
+}
+@container (max-width:43rem) {
+  #samplingGrid .samplingMethods {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  #samplingGrid .samplingMethods > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.75rem;
+  }
+  #samplingGrid :is(td, th) {
+    padding: 0.46rem 0.28rem;
+  }
+}
+@container (max-width:27rem) {
+  #samplingGrid .samplingMethods > div {
+    padding-inline: 0.5rem;
+  }
+  #samplingGrid :is(td, th) {
+    padding: 0.42rem 0.12rem;
+    font-size: clamp(0.78rem, 3.9cqi, 0.9rem);
+    line-height: 1.35;
+  }
+  #samplingGrid thead th {
+    overflow-wrap: anywhere;
+  }
+}
+#lesson .stepExample {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 1.25rem;
+  margin: 1rem 0;
+  padding: 0.5rem 1.3rem 0.55rem 1rem;
+  border-block: 1px solid var(--rule);
+  background: #0b1222;
+}
+#lesson .stepSize {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  color: var(--dim);
+  font-size: 0.93rem;
+}
+#lesson .stepSize strong {
+  color: var(--sky);
+  font-size: 1rem;
+}
+#lesson .stepPlot {
+  position: relative;
+  height: 6rem;
+  color: var(--sky);
+  border-inline: 1px solid var(--rule);
+  background: linear-gradient(to right, transparent calc(100% - 1px), var(--rule) 0) 0 0/25% 100%;
+}
+#lesson .stepPlot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#lesson .stepPlot:after {
+  content: '';
+  position: absolute;
+  top: var(--level);
+  left: var(--half);
+  transform: translate(-50%, -50%);
+  width: 0.56rem;
+  height: 0.56rem;
+  border-radius: 50%;
+  background: #ffcc7e;
+  box-shadow:
+    0 0 0 2px #101425,
+    0 0 9px #ffbb5566;
+}
+#lesson .stepAxis {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.2rem;
+  color: var(--dim);
+  font-size: 0.875rem;
+}
+#lesson .stepAxis span {
+  width: 0;
+  white-space: nowrap;
+  display: flex;
+  justify-content: center;
+}
+#lesson .concepts .stepMarker {
+  color: #ffcc7e;
+}
+@media (max-width: 580px) {
+  #lesson .stepExample {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 1rem 0.6rem;
+  }
+  #lesson .stepSize {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 0.55rem 0 0.25rem;
+  }
+  #lesson .stepPlot {
+    height: 5rem;
+  }
+  #lesson .stepAxis {
+    grid-column: 1;
+  }
+}
+:is(#heDispersion, #heCorrelation, #heConditionalMean, #lvLocal, #lvGapExample) table {
+  width: 100%;
+  max-width: 42rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  margin: 1rem 0;
+}
+:is(#heDispersion, #heCorrelation, #heConditionalMean, #lvLocal, #lvGapExample) :is(th, td) {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.44rem 0.65rem;
+  text-align: right;
+}
+:is(#heDispersion, #heCorrelation, #heConditionalMean, #lvLocal, #lvGapExample) th {
+  font-weight: 550;
+}
+:is(#heDispersion, #heCorrelation, #heConditionalMean, #lvLocal, #lvGapExample) th:first-child {
+  text-align: left;
+  color: var(--dim);
+}
+:is(#heDispersion, #heCorrelation, #heConditionalMean, #lvLocal, #lvGapExample) thead,
+:is(#heDispersion, #lvLocal, #lvGapExample) tbody tr:last-child {
+  background: #101829;
+}
+:is(#heDispersion, #lvLocal, #lvGapExample) tbody tr:last-child {
+  color: var(--sky);
+  font-weight: 600;
+}
+:is(#heDispersion, #heCorrelation) .metrics b {
+  font-size: clamp(1.05rem, 3.7vw, 1.4rem);
+}
+@media (max-width: 520px) {
+  :is(#heDispersion, #heCorrelation, #heConditionalMean, #lvLocal, #lvGapExample) table {
+    font-size: 0.875rem;
+  }
+  :is(#heDispersion, #heCorrelation, #heConditionalMean, #lvLocal, #lvGapExample) :is(th, td) {
+    padding: 0.5rem 0.18rem;
+  }
+  :is(#heDispersion, #heCorrelation) .metrics > div {
+    padding: 0 7px;
+  }
+}
